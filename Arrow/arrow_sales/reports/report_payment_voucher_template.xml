@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+	<data>
+
+		<template id="payment_voucher_report_template">
+			<t t-call="web.external_layout">
+                <t t-set="o" t-value="o.with_context({'lang':o.partner_id.lang})"/>
+                <div class="page">
+                    <br/><br/>
+                    <div class="oe_structure"/>
+                        <div>
+                            <h3 class="text-center mb32">
+                                <strong><span t-field="o.heading" /></strong>
+                            </h3>
+                        </div>
+                    <br/>
+
+                    <div class="row" id="journal_information">
+                        <div class="col-8">
+                            <div>
+                                <strong t-if="o.name">No :</strong>
+                                <p t-if="o.name" t-field="o.name"/>
+                            </div>
+                            <div class="text-left">
+                                <strong t-if="o.date">Date :</strong>
+                                <p t-if="o.date" t-field="o.date"/>
+                            </div>
+                        </div>
+                        <div class="col-8">
+                            <div class="text-left">
+                                <strong t-if="o.cheque_date">Cheque Date :</strong>
+                                <p t-if="o.cheque_date" t-field="o.cheque_date"/>
+                            </div>
+                            <div class="text-left">
+                                <strong t-if="o.cheque_reference">Cheque No :</strong>
+                                <p t-if="o.cheque_reference" t-field="o.cheque_reference"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <br></br>
+
+                    <table style="width:100%;margin-top:0px;">
+                        <tr>
+                            <td style="width:30%;padding-right:10px;border:1px solid white;">
+                                <strong t-if="o.payment_type == 'outbound'">Paid To :</strong>
+                                <strong t-if="o.payment_type == 'inbound'">Received From :</strong>
+                            </td>
+                            <td style="width:70%;padding-right:10px;border-bottom:1px solid black;background-color:white;border-right:1px solid white;border-left:1px solid white;border-top:1px solid white;">
+                                <span t-field="o.partner_id"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:30%;padding-right:10px;border:1px solid white;">
+                                <strong>Sum Of :</strong>
+                            </td>
+                            <td style="width:70%;padding-right:10px;border-bottom:1px solid black;background-color:white;border-right:1px solid white;border-left:1px solid white;border-top:1px solid white;">
+                                <span t-esc="o.currency_id.amount_to_text(o.amount)"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:30%;padding-right:10px;border:1px solid white;">
+                                <strong>Bank :</strong>
+                            </td>
+                            <td style="width:70%;padding-right:10px;border-bottom:1px solid black;background-color:white;border-right:1px solid white;border-left:1px solid white;border-top:1px solid white;">
+                                <span  t-esc="o.bank_reference"/>
+                            </td>
+                        </tr>
+                    </table>
+
+
+
+                    <br/><br/>
+                    <table class="table table-sm o_main_table" border="1">
+                        <thead style="display: table-row-group">
+                            <tr>
+                                <th>Partner</th>
+                                <th>Destination Account</th>
+                                <th>Invoice No.</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="sale_tbody">
+                            <t t-set="total" t-value="0.0"/>
+                            <tr>
+                                <td>
+                                    <span t-field="o.partner_id" />
+                                </td>
+                                <td>
+                                    <span t-field="o.destination_account_id.name" />
+                                </td>
+                                <td>
+                                    <span t-field="o.ref" />
+                                </td>
+                                 <td>
+                                    <span t-field="o.amount" />
+                                </td>
+                            </tr>
+                            <t t-set="total" t-value="total + o.amount"/>
+                            <tr class="is-subtotal text-right">
+                                <td colspan="3"><strong>Total</strong></td>
+                                <td width="10%"><strong>
+                                    <span><t t-esc="total"/></span>
+                                </strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <br></br>
+                    <table style="width:100%;margin-top:0px;">
+                        <tr>
+                            <td style="width:5%;padding-right:10px;border:1px solid white;">
+                                <strong t-if="o.payment_type == 'outbound'">Prepared By :</strong>
+                                <strong t-if="o.payment_type == 'inbound'">Accountant :</strong>
+                            </td>
+                            <td style="width:20%;padding-right:10px;background-color:white;border:1px solid white;">
+                            </td>
+                            <td style="width:5%;padding-right:10px;border:1px solid white;">
+                                <strong t-if="o.payment_type == 'outbound'">Checked By :</strong>
+                                <strong t-if="o.payment_type == 'inbound'">Authorised By :</strong>
+                            </td>
+                            <td style="width:20%;padding-right:10px;background-color:white;border:1px solid white;">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:5%;padding-right:10px;border:1px solid white;">
+                                <strong t-if="o.payment_type == 'outbound'">Approved By :</strong>
+                            </td>
+                            <td style="width:20%;padding-right:10px;background-color:white;border:1px solid white;">
+                            </td>
+                            <td style="width:5%;padding-right:10px;border:1px solid white;">
+                                <strong>Received By :</strong>
+                            </td>
+                            <td style="width:20%;padding-right:10px;background-color:white;border:1px solid white;">
+                            </td>
+                        </tr>
+                    </table>
+
+
+
+                </div>
+            </t>
+		</template>
+
+		<template id="payment_voucher_report">
+			<t t-call="web.html_container">
+				<t t-foreach="docs" t-as="o">
+					<t t-call="arrow_sales.payment_voucher_report_template"  t-lang="o.partner_id.lang"/>
+				</t>
+			</t>
+		</template>
+
+	</data>
+</odoo>

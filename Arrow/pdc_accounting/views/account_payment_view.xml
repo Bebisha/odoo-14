@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_inherited1" model="ir.ui.view">
+        <field name="name">account.payment.form.inherited1</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account_check_printing.view_account_payment_form_inherited"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="replace"/>
+            <xpath expr="//field[@name='is_internal_transfer']" position="after">
+                <field name="currency_id" options="{'no_create': True, 'no_open': True}" required="1"
+                       attrs="{'readonly': [('state', '!=', 'draft')]}" groups="base.group_multi_currency"/>
+
+            </xpath>
+             <xpath expr="//field[@name='destination_account_id']" position="attributes">
+                 <attribute name="attrs">
+                     {'readonly': [('state', '!=', 'draft')]}
+                 </attribute>
+             </xpath>
+
+              <xpath expr="//field[@name='partner_id']" position="attributes">
+                 <attribute name="attrs">
+                     {'readonly': [('state', '!=', 'draft')]}
+                 </attribute>
+             </xpath>
+            <xpath expr="//field[@name='check_amount_in_words']" position="replace">
+                <field name="check_amount_in_words"
+                       attrs="{'invisible': [('payment_method_code', 'not in', ['check_printing','pdc'])], 'readonly': [('state', '!=', 'draft')]}"
+                       groups="base.group_no_one" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='check_number']" position="replace">
+                <field name="check_number"
+                      invisible="1"/>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_form_inherited2" model="ir.ui.view">
+        <field name="name">account.payment.form.inherited2</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='print_checks']" position="replace">
+                <button name="print_checks" class="oe_highlight"
+                        attrs="{'invisible': ['|', ('payment_method_code', 'not in', ['check_printing','pdc']), ('state', '!=', 'posted')]}"
+                        string="Print Check" type="object"/>
+                <button name="action_unmark_sent"
+                        attrs="{'invisible': ['|', ('payment_method_code', 'not in', ['check_printing','pdc']), ('state', '!=', 'sent')]}"
+                        string="Unmark Sent" type="object"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_method_id']" position="replace">
+                <field name="payment_method_id" widget="radio"
+                       attrs="{'invisible': [('hide_payment_method', '=', True)]}"
+                       domain="[('payment_type', '=', payment_type)]"/>
+            </xpath>
+            <xpath expr="//field[@name='ref']" position="replace">
+                <field name="ref" string="Invoice No."/>
+            </xpath>
+            <xpath expr="//field[@name='ref']" position="replace">
+                <field name="ref" string="Invoice No."/>
+            </xpath>
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="pdc_cleared"
+                       attrs="{'invisible': [('payment_method_code', '!=', 'pdc')],'readonly': [('state', '!=', 'draft')]}"/>
+                <field name="pdc_clearing_date"
+                       attrs="{'invisible': ['|',('payment_method_code', '!=', 'pdc'),('pdc_cleared', '=', False)],'required': [('pdc_cleared', '=', True)],'readonly': [('state', '!=', 'draft')]}"/>
+                <field name="effective_date"
+                       attrs="{'invisible': [('payment_method_code', '!=', 'pdc')],
+                       'required': [('payment_method_code', '=', 'pdc')],
+                       'readonly': [('state', 'not in', ('draft'))]}"/>
+                <field name="journal_partner_bank_id"
+                       attrs="{'readonly': [('state', '!=', 'draft')],'required': [('payment_method_code', '=', 'pdc')]}"/>
+                <field name="bank_reference"
+                       attrs="{'readonly': [('state', '!=', 'draft')],'required': [('payment_method_code', '=', 'pdc')]}"/>
+                <field name="cheque_reference" attrs="{'readonly': [('state', 'not in', ('draft'))],'invisible':['|',('hide_payment_method', '=', True),('payment_method_code', 'in', ['manual','electronic'])]}"/>
+                <field name="cheque_date"  attrs="{'readonly': [('state', 'not in', ('draft'))],'invisible':['|',('hide_payment_method', '=', True),('payment_method_code', 'in', ['manual','electronic','pdc'])]}"/>
+<!--                <field name="cheque_date"-->
+<!--                       attrs="{'readonly': [('state', '!=', 'draft')],'invisible': [('payment_method_code', 'not in', ['check_printing','pdc'])],'required': [('payment_method_code', '=', 'pdc')]}"/>-->
+            </xpath>
+        </field>
+    </record>
+
+    <!-- For multiple payments -->
+    <record model="ir.ui.view" id="view_account_reg_payment_form_check_pdc2">
+        <field name="name">view.account.reg.payment.form.check.pdc2</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_date']" position="after">
+                <field name="effective_date"/>
+                <field name="journal_partner_bank_id"/>
+                <field name="bank_reference"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

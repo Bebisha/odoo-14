@@ -1,0 +1,33 @@
+<odoo>
+    <data>
+
+        <record id="kg_product_pricelist_inherit" model="ir.ui.view">
+            <field name="name">product.pricelist.inherit</field>
+            <field name="model">product.pricelist</field>
+            <field name="inherit_id" ref="product.product_pricelist_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='pricelist_rules']/field[@name='item_ids']/tree/field[@name='price']"
+                       position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='pricelist_rules']/field[@name='item_ids']/tree/field[@name='price']"
+                       position="before">
+                    <field name="unit_price"/>
+                    <field name="fixed_price"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="kg_product_pricelist_form_inherit" model="ir.ui.view">
+            <field name="name">product.pricelist.item.form.inherit</field>
+            <field name="model">product.pricelist.item</field>
+            <field name="inherit_id" ref="product.product_pricelist_item_form_view"/>
+            <field name="arch" type="xml">
+                <field name="fixed_price" position="before">
+                    <field name="unit_price"/>
+                </field>
+            </field>
+        </record>
+
+    </data>
+</odoo>

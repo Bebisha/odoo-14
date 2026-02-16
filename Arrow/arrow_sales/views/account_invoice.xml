@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.actions.server" id="action_update_stock_journal_date">
+            <field name="name">Update date in stock journal</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="state">code</field>
+            <field name="binding_view_types">form</field>
+            <field name="code">
+                if records:
+                action = records.update_stock_journal_date()
+            </field>
+        </record>
+
+        <record id="view_account_move_filter_inherited" model="ir.ui.view">
+            <field name="name">account.move.filter.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_account_move_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='journal_id']" position="after">
+                    <separator/>
+                    <filter string="Accrual Journal" name="accrual_journal" domain="[('accrual_journal', '=', True)]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_account_invoice_filter_inherited" model="ir.ui.view">
+            <field name="name">account.move.filter.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='unpaid']" position="replace">
+                    <filter name="unpaid" string="Not Paid" domain="[('payment_state', '=', 'not_paid'),('state', 'in', ['posted','draft'])]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_account_view_move_line_tax_audit_tree" model="ir.ui.view">
+            <field name="name">account.move.tax.audit.inherited</field>
+            <field name="model">account.move.line</field>
+            <field name="inherit_id" ref="account.view_move_line_tax_audit_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="vat" string="TRN"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="account.action_account_payments" model="ir.actions.act_window">
+            <field name="name">Receipt</field>
+            <field name="res_model">account.payment</field>
+            <field name="view_mode">tree,kanban,form,graph</field>
+            <field name="context">{
+                'default_payment_type': 'inbound',
+                'default_partner_type': 'customer',
+                'search_default_inbound_filter': 1,
+                'default_move_journal_types': ('bank', 'cash'),
+            }</field>
+            <field name="view_id" ref="account.view_account_payment_tree"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                  Register a payment
+                </p><p>
+                  Payments are used to register liquidity movements. You can process those payments by your own means or by using installed facilities.
+                </p>
+            </field>
+        </record>
+
+        <record model="ir.ui.menu" id="account.menu_action_account_payments_receivable">
+            <field name='name'>Receipt</field>
+        </record>
+
+<!--         <record id="account_payment_form_inherited" model="ir.ui.view">
+            <field name="name">account.payment.form</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group/group[@name='group2']/field['partner_bank_id']" position="attributes">
+                    <attribute name="attrs">{'invisible':['|',('show_partner_bank_account', '=', False),('payment_type','=','outbound')]}</attribute>
+                </xpath>
+                <xpath expr="//group/group[@name='group2']/field['partner_bank_id']" position="before">
+                    <field name="partner_bank_id"  string="Payment Bank Account" context="{'default_partner_id': partner_id}" attrs="{'invisible': ['|',('show_partner_bank_account', '=', False),('payment_type','=','inbound')], 'required': [('require_partner_bank_account', '=', True)]}"/>
+                </xpath>
+            </field>
+        </record> -->
+
+        <record id="account_move_form_inherited" model="ir.ui.view">
+            <field name="name">account.move.form.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='name']" position="attributes">
+                    <attribute name="string">Description</attribute>
+                </xpath>
+                <xpath expr="//div[@name='journal_div']" position="after">
+                    <field name="transaction_type_id" />
+                    <field name="purchase_type" attrs="{'invisible': [('move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt','entry'))]}"/>
+                    <field name="transaction_number" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="shipping_terms_id" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="local_po" string="LPO No" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+
+                    <field name="hidden_charges" readonly="0" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="transport_charges" readonly="0" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="galv_test_charges" readonly="0" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="duty_on_charges" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt'))]}"/>
+                    <field name="ship_to" required="0" attrs="{'invisible': [('move_type', '=', 'entry')]}" />
+
+                </xpath>
+                <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='product_id']" position="before">
+                    <field name="sequence_ref" optional="show"/>
+                    <field name="cpo_sequence" optional="hide"/>
+                    <field name="cost_price_product" invisible="1"/>
+                    <field name="kg_weight" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='price_subtotal']" position="after">
+                    <field name="state" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='credit']" position="after">
+                    <field name="state" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='name']" position="before">
+                    <field name="picking_id" optional="hide"/>
+                </xpath>
+                <xpath expr="//page[@id='aml_tab']" position="after">
+                    <page string="Other Charges" name="'other_charges"  attrs="{'invisible': [('move_type', '=', 'entry')]}">
+
+                        <field name="other_charge_ids">
+                            <tree editable="bottom" readonly="1">
+
+                                <field name="other_charge_id" required="1"/>
+                                <field name="account_id"/>
+                                <field name="based_on" required="1"/>
+                                <field name="amt_rate"/>
+                                <field name="amount" sum="Total"/>
+                            </tree>
+                        </field>
+
+                    </page>
+                </xpath>
+                <xpath expr="//button[@name='button_draft']" position="after">
+                    <button name="%(arrow_sales.create_invoice_wizard)d" string="Print Invoice" type="action"
+                            class="oe_highlight" context="{'default_invoice_id': active_id}" attrs="{'invisible': [('move_type', '=', 'entry')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='currency_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='purchase_vendor_bill_id']" position="after">
+                    <field name="currency_id"/>
+                    <field name="order_name" force_save="1" invisible="1"/>
+                                        <field name="invoice_origin" attrs="{'invisible': [('move_type', '=', 'entry')]}"/>
+
+                    <field name="currency_rate" invisible="1"/>
+                    <field name="accrual_journal" readonly="1" attrs="{'invisible': [('move_type', '=', 'entry')]}"/>
+                    <field name="direct_billing" attrs="{'invisible': [('move_type', '=', 'entry')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='invoice_payment_term_id']" position="after">
+                    <field name="due_date"/>
+                </xpath>
+
+                <xpath expr="//field[@name='currency_id']" position="after">
+                    <field name="usd_currency_id" invisible="1"/>
+                    <field name="usd_currency_rate" invisible="1"/>
+                    <field name="vat" attrs="{'invisible': [('move_type', '=', 'entry')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='currency_id']" position="after">
+                    <field name="other_charge_set" invisible="1"/>
+                </xpath>
+
+                <!--            <xpath expr="//page[@id='invoice_tab']" position="attributes">-->
+                <!--                <attribute name="invisible">[('other_charge_set','=',True)]</attribute>-->
+                <!--            </xpath>-->
+                <!--            <xpath expr="//page[@id='invoice_tab']" position="after">-->
+                <!--                <page string="Invoice Lines" id="invoice_id_ot" >-->
+                <!--                   <field name="invoice_line_ids_ot"  widget="section_and_note_one2many" mode="tree,kanban" context="{'journal_id': journal_id, 'default_partner_id': commercial_partner_id, 'default_currency_id': currency_id != company_currency_id and currency_id or False}">-->
+                <!--                                    <tree editable="bottom" string="Journal Items" default_order="sequence, date desc, move_name desc, id">-->
+                <!--                                        <control>-->
+                <!--                                            <create name="add_line_control" string="Add a line"/>-->
+                <!--                                            <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+                <!--                                            <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+                <!--                                        </control>-->
+
+                <!--                                        &lt;!&ndash; Displayed fields &ndash;&gt;-->
+                <!--                                        <field name="sequence" widget="handle"/>-->
+                <!--                                        <field name="move_name" invisible="1"/>-->
+                <!--                                           <field name="is_other_charge"/>-->
+                <!--                                        <field name="product_id" optional="show" domain="['|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]"/>-->
+                <!--                                        <field name="name" widget="section_and_note_text" attrs="{'required': [('parent.type', 'not in', ('in_invoice', 'in_refund','in_receipt'))]}"/>-->
+                <!--                                        <field name="account_id" groups="account.group_account_user" domain="[('deprecated', '=', False), ('user_type_id.type', 'not in', ('receivable', 'payable')), ('company_id', '=', parent.company_id)]" attrs="{'required': [('display_type', '=', False)]}"/>-->
+                <!--                                        <field name="analytic_account_id" domain="['|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]" groups="analytic.group_analytic_accounting" optional="show"/>-->
+                <!--                                        <field name="analytic_tag_ids" domain="['|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]" groups="analytic.group_analytic_tags" optional="show" widget="many2many_tags"/>-->
+                <!--                                        <field name="quantity"/>-->
+                <!--                                        <field name="product_uom_id" string="UoM" groups="uom.group_uom" optional="show"/>-->
+                <!--                                        <field name="price_unit" string="Price"/>-->
+                <!--                                        <field name="discount" string="Disc.%" groups="base.group_no_one" optional="show"/>-->
+                <!--                                        <field name="tax_ids" widget="many2many_tags" domain="[('type_tax_use', '=?', parent.invoice_filter_type_domain), ('company_id', '=', parent.company_id)]" context="{'append_type_to_tax_name': not parent.invoice_filter_type_domain}" options="{'no_create': True}" optional="show"/>-->
+                <!--                                        <field name="price_subtotal" string="Subtotal" groups="account.group_show_line_subtotals_tax_excluded"/>-->
+                <!--                                        <field name="price_total" string="Total" groups="account.group_show_line_subtotals_tax_included"/>-->
+
+                <!--                                        &lt;!&ndash; Others fields &ndash;&gt;-->
+                <!--                                        <field name="partner_id" invisible="1"/>-->
+                <!--                                        <field name="amount_currency" invisible="1"/>-->
+                <!--                                        <field name="currency_id" invisible="1"/>-->
+                <!--                                        <field name="debit" invisible="1"/>-->
+                <!--                                        <field name="credit" invisible="1"/>-->
+                <!--                                        <field name="date" invisible="1"/>-->
+                <!--                                        <field name="date_maturity" invisible="1"/>-->
+
+                <!--                                        <field name="tax_line_id" invisible="1"/>-->
+                <!--                                        <field name="tax_repartition_line_id" invisible="1"/>-->
+                <!--                                        <field name="tag_ids" invisible="1"/>-->
+                <!--                                        <field name="tax_base_amount" invisible="1"/>-->
+                <!--                                        <field name="tax_exigible" invisible="1"/>-->
+                <!--                                        <field name="company_id" invisible="1"/>-->
+                <!--                                        <field name="company_currency_id" invisible="1"/>-->
+                <!--                                        <field name="recompute_tax_line" invisible="1" force_save="1"/>-->
+                <!--                                        <field name="display_type" force_save="1" invisible="1"/>-->
+                <!--                                        <field name="is_rounding_line" invisible="1"/>-->
+                <!--                                        <field name="exclude_from_invoice_tab" invisible="1"/>-->
+                <!--                                        <field name="account_internal_type" invisible="1"/>-->
+                <!--                                    </tree>-->
+                <!--                   </field>-->
+                <!--                </page>-->
+                <!--            </xpath>-->
+                <xpath expr="//field[@name='amount_untaxed']" position="after">
+                    <field name="amount_other_charges"/>
+                </xpath>
+                <!--            <xpath expr="//field[@name='invoice_line_ids']" position="attributes">-->
+                <!--                <attribute name="domain">[('is_other_charge','=',True)]</attribute>-->
+                <!--            </xpath>-->
+
+<!--                 <xpath expr="//field[@name='invoice_date']" position="after">-->
+<!--                    <field name="bill_reference" string="Reference Date" required="1"/>-->
+<!--                </xpath>-->
+
+            <xpath expr="//notebook/page[@id='invoice_tab']/group/field[@name='amount_residual']" position="after">
+
+                        <hr/>
+                        <field name="amount_untaxed_signed" string="Amount Untaxed"/>
+                        <field name="amount_total_signed"  string="Total"/>
+            </xpath>
+<!-- /group[@class='oe_subtotal_footer']/field[@name='amount_residual'] -->
+            </field>
+        </record>
+
+
+        <record id="view_account_move_line_filter_inherit" model="ir.ui.view">
+            <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+            <field name="name">account.consolidation.move.line.search</field>
+            <field name="model">account.move.line</field>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='payable']" position="before">
+                    <filter string="Bank and Cash Accounts" name="bank_and_cash" domain="[('account_id.user_type_id', '=', 'Bank and Cash')]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="account.action_account_moves_all" model="ir.actions.act_window">
+            <field name="context">{'search_default_bank_and_cash': 1,'search_default_bank': 1}</field>
+        </record>
+
+<!--         <menuitem id="account.menu_action_account_payments_receivable" string="Receipt" action="action_account_payments" sequence="15"/> -->
+    </data>
+</odoo>

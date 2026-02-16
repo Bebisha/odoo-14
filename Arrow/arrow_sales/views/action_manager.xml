@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!--XML file to add the path of the JS file-->
+        <template id="assets_backend" name="xls_assets" inherit_id="web.assets_backend">
+            <xpath expr="." position="inside">
+                <script type="text/javascript"
+                        src="/arrow_sales/static/src/js/action_manager.js"/>
+            </xpath>
+        </template>
+
+    </data>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+    <record id="stock_account.stock_valuation_layer_tree" model="ir.ui.view">
+        <field name="name">stock.valuation.layer.tree.custom</field>
+        <field name="model">stock.valuation.layer</field>
+        <field name="arch" type="xml">
+            <tree default_order="create_date desc, id desc" create="0"
+                  import="0" js_class="inventory_report_list">
+                <field name="create_date" string="Date" />
+                <field name="product_id" string="Barcode"/>
+                <field name="product_name" string="Product" />
+                <field name="quantity" />
+                <field name="uom_id" groups="uom.group_uom" />
+                <field name="brand_id" />
+                <field name="categ_id" />
+                <field name="origin_id" />
+                <field name="group_id" />
+                <field name="sub_group_id" />
+                <field name="size_id" />
+                <field name="schedule_id" />
+                <field name="grade_id" />
+                <field name="currency_id" invisible="1" />
+                <field name="value" sum="Total Value"/>
+                <field name="company_id" groups="base.group_multi_company" />
+                <groupby name="product_id">
+                    <field name="cost_method" invisible="1"/>
+                    <field name="quantity_svl" invisible="1"/>
+                    <button name="action_revaluation" icon="fa-plus" title="Add Manual Valuation" type="object" attrs="{'invisible':['|', ('cost_method', '=', 'standard'), ('quantity_svl', '&lt;=', 0)]}" />
+                </groupby>
+            </tree>
+        </field>
+    </record>
+
+    </data>
+</odoo>

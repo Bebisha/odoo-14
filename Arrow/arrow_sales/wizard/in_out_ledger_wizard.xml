@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+
+        <!-- wizard view -->
+        <record id="in_out_ledger_wizard_view" model="ir.ui.view">
+            <field name="name">In Out Ledger</field>
+            <field name="model">in.out.ledger.wizard</field>
+            <field name="arch" type="xml">
+                <form name="Report Options">
+                    <group name="main_info">
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                        <field name="type"/>
+                        <field name="stock_boe_ids"
+                               attrs="{'invisible': [('type', 'not in', ('boe', 'both'))]}" widget="many2many_tags"
+                               string="BOE"/>
+
+                        <field name="product_id"
+                               attrs="{'invisible': [('type', 'not in', ('product', 'both'))]}"
+                               widget="many2many_tags"/>
+
+                    </group>
+                    <group>
+                    </group>
+                    <footer>
+                        <button string="Print Excel Report" class="btn-primary"
+                                name="print_xlsx" type="object"/>
+                        <button string="Cancel" class="btn-primary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_menu_in_out_ledger" model="ir.actions.act_window">
+            <field name="name">In Out Ledger</field>
+            <field name="res_model">in.out.ledger.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+
+        <menuitem id="menu_in_out_ledger"
+                  name="In Out Ledger"
+                  action="action_menu_in_out_ledger"
+                  parent="stock.menu_warehouse_report" sequence="300"/>
+
+    </data>
+</odoo>

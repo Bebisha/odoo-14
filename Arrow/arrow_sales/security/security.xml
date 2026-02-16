@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data noupdate="1">
+        <!-- Multi - Company Rules -->
+
+        <record model="ir.rule" id="boe_comp_rule">
+            <field name="name">BOE multi-company</field>
+            <field name="model_id" ref="model_bill_of_entry"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="stock_boe_comp_rule">
+            <field name="name">Stock BOE multi-company</field>
+            <field name="model_id" ref="model_stock_bill_of_entry"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="sale_quotation_comp_rule">
+            <field name="name">Sale Quotation multi-company</field>
+            <field name="model_id" ref="model_sale_quotation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="client_po_comp_rule">
+            <field name="name">Client PO multi-company</field>
+            <field name="model_id" ref="model_client_purchase_order"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="stock_reservation_comp_rule">
+            <field name="name">Stock Reservation multi-company</field>
+            <field name="model_id" ref="model_stock_reservation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="journal_voucher_comp_rule">
+            <field name="name">Journal Voucher multi-company</field>
+            <field name="model_id" ref="model_journal_voucher"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="group_general_management" model="res.groups">
+            <field name="name">General Manager</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+    </data>
+
+</odoo>

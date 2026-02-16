@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="view_account_invoice_report_filter_inherited" model="ir.ui.view">
+            <field name="name">account.invoice.report.filter.inherited</field>
+            <field name="model">account.invoice.report</field>
+            <field name="inherit_id" ref="account.view_account_invoice_report_search"/>
+            <field name="arch" type="xml">
+                <field name="product_id" position="after">
+                    <field name="purchase_type"/>
+                    <field name="transaction_type_id"/>
+                </field>
+<!--                <xpath expr="//field[@name='journal_id']" position="after">-->
+<!--                    <separator/>-->
+<!--                    <filter string="Accrual Journal" name="accrual_journal" domain="[('accrual_journal', '=', True)]"/>-->
+<!--                </xpath>-->
+            </field>
+        </record>
+
+    </data>
+</odoo>

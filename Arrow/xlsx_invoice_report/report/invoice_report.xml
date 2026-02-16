@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <report
+        id="invoice_report"
+        model="account.move"
+        string="Invoice Report"
+        report_type="xlsx"
+        name="xlsx_invoice_report.xlsx_invoice_report"
+        file="Invoice Report"
+        attachment_use="False"
+        />
+
+</odoo>

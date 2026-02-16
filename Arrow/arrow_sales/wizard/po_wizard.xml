@@ -1,0 +1,31 @@
+<odoo>
+
+    <record id="view_po_wizard_form" model="ir.ui.view">
+        <field name="name">view.po.wizard.form</field>
+        <field name="model">po.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Warning">
+                <group>
+                    <field name="po_id" readonly="1"/>
+                    <field name="currency_id"/>
+                    <field name="currency_rate"/>
+                </group>
+                <footer>
+                    <button string="Print" class="btn-primary" type="object" name="print_report"/>
+                    <button string="Cancel" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="create_po_wizard" model="ir.actions.act_window">
+        <field name="name">Print Report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">po.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_po_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+
+</odoo>

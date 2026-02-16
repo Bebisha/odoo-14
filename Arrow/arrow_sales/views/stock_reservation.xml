@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="stock_reservation_form_view" model="ir.ui.view">
+        <field name="name">stock.reservation.form.view</field>
+        <field name="model">stock.reservation</field>
+        <field name="arch" type="xml">
+
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
+                    <button name="confirm" type="object" string="Confirm" class="btn-primary" states="draft"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_picking"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-truck"
+                                attrs="{'invisible': [('picking_count', '=', 0)]}">
+                            <field name="picking_count" widget="statinfo" string="Pickings"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+
+                        <group>
+                            <field name="partner_id" attrs="{'readonly': [('state','=','confirm')]}"
+                                   domain="[('approved','=',True)]"/>
+                            <field name="user_id"/>
+                            <field name="prepared_by_id" readonly="1"/>
+                            <field name="sales_coordinator" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="client_po_id" attrs="{'readonly': [('state','=','confirm')]}"
+                                   domain="[('partner_id','=',partner_id)]"/>
+                            <field name="quotation_id" attrs="{'readonly': [('state','=','confirm')]}"
+                                   domain="[('partner_id','=',partner_id)]"/>
+                        </group>
+                        <group>
+                            <field name="quotation_id" attrs="{'readonly': [('state','=','confirm')]}"
+                                   domain="[('partner_id','=',partner_id)]"/>
+                            <field name="reserved_date" attrs="{'readonly': [('state','=','confirm')]}"/>
+                            <field name="validity_date" required="1"/>
+                            <field name="company_id" invisible="1"/>
+
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products">
+                            <field name="reservation_line" attrs="{'readonly': [('state','=','confirm')]}">
+                                <tree editable="bottom">
+                                    <field name="product_id" required="1"/>
+                                    <field name="name" required="1"/>
+                                    <field name="product_uom_qty" required="1"/>
+                                    <field name="product_uom" required="1"/>
+                                    <field name="stock_boe_id" required="1"
+                                           domain="[('product_id','=',product_id),('available_qty','&gt;',0)]"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                </div>
+            </form>
+        </field>
+
+    </record>
+    <record model='ir.ui.view' id='stock_reservation_tree_view'>
+        <field name="name">stock.reservation.tree.view</field>
+        <field name="model">stock.reservation</field>
+        <field name="arch" type="xml">
+            <tree default_order="name desc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="reserved_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_stock_reservation" model="ir.actions.act_window">
+        <field name="name">Stock Reservation</field>
+        <field name="res_model">stock.reservation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="stock_reservation_tree_view"/>
+
+    </record>
+
+
+    <!--         <menuitem parent="sale.sale_order_menu" action="action_stock_reservation" name="Stock Reservation" id="menu_stock_reservation" groups="base.group_user"/>-->
+
+
+</odoo>

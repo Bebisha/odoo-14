@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="arrow_view_company_stamp_form" model="ir.ui.view">
+            <field name="name">res.company.form</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form" />
+            <field name="arch" type="xml">
+                <field name="favicon" position="after">
+                    <field name="purchase_limit" />
+                </field>
+               <xpath expr="//notebook" position="inside">
+                   <page string="Images">
+                       <group>
+                        <field name="image_iso" widget="image"/>
+                       </group>
+                   </page>
+                     <page name="bank_details" string="Bank Details">
+                    <group >
+                        <field name="bank_name" />
+                        <field name="account_name" />
+                        <field name="account_no" />
+                        <field name="iban_no" />
+                        <field name="swift_code" />
+                        <field name="beneficiary" />
+                        <field name="branch" />
+                    </group>
+                </page>
+                   <page name="po_level_approval" string="PO Approvals">
+                        <group>
+                            <field name="po_level1_approval_ids" widget="many2many_tags"/>
+                            <field name="po_level2_approval_ids" widget="many2many_tags"/>
+                            <field name="po_level3_approval_ids" widget="many2many_tags"/>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

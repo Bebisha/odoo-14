@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_print_wizard" model="ir.ui.view">
+        <field name="name">Print Details</field>
+        <field name="model">inventory.print</field>
+        <field name="arch" type="xml">
+            <form string="Printout Wizard">
+                <group>
+                    <field name="picking_type" invisible="1"/>
+                    <field name="options" widget="radio" attrs="{'invisible':[('picking_type','=','outgoing')]}"/>
+                    <field name="del_options" widget="radio" attrs="{'invisible':[('picking_type','=','incoming')]}"/>
+                </group>
+                <button name="submit_to_print" type="object" string="Submit" class="oe_highlight"/>
+                <footer></footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_print_wizard" model="ir.actions.act_window">
+        <field name="name">Print Details</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">inventory.print</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+
+</odoo>

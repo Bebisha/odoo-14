@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.actions.act_window" id="action_create_order">
+        <field name="name">Sales Order</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">form,tree</field>
+        <field name="domain">[('order_id','=',active_id)]</field>
+        <field name="context">{"default_order_id":active_id}</field>
+    </record>
+    <record id="sale_quotation_form_view" model="ir.ui.view">
+        <field name="name">sale.quotation.form.view</field>
+        <field name="model">sale.quotation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="create_order"  confirm="Do you want to create sales order ?" type="object" string="Create Sales Order" class="btn-primary"/>
+                    <button name="create_cpo"  confirm="Do you want to create client purchase order ?" type="object" string="Create Client Purchase Order" class="btn-primary"/>
+                <button
+                    name="create_revision"
+                    string="New Revision of Quotation"
+                    type="object"
+                />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_order"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-list"
+                                attrs="{'invisible': [('order_count', '=', 0)]}">
+                            <field name="order_count" widget="statinfo" string="Sales Order"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" domain="[('approved','=',True)]" required="1"/>
+                            <field name="payment_term_id"/>
+                            <field name="client_po_id"  domain="[('quotation_id','=',False),('partner_id','=',partner_id)]"/>
+ <field name="reservation_id"  domain="[('partner_id','=',partner_id)]"/>
+                            <field name="validity_date"/>
+                            <field name="user_id"/>
+                            <field name="prepared_by_id" readonly="1"/>
+                            <field name="sales_coordinator"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="date_order"/>
+                            <field name="pricelist_id" string="Pricelist" options="{'no_create_edit':1, 'no_open': 1}"/>
+
+                            <field name="currency_id"/>
+                            <field name="currency_rate"/>
+                            <field name="transaction_type_id" required="1" domain="[('type','=','sale')]"/>
+
+
+                        </group>
+
+                    </group>
+
+
+                    <notebook>
+                        <page string="Products">
+                            <field name="quotation_line" required="1">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="cpo_sequence" optional="show"/>
+                                    <field name="name"/>
+                                    <field name="brand_id" optional="hide"/>
+                                    <field name="origin_id" optional="hide"/>
+                                    <field name="remarks" optional="show"/>
+                                    <field name="property_stock_production" optional="hide"/>
+                                    <field name="property_stock_inventory" optional="hide"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="product_uom" optional="show"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_id" widget="many2many_tags" optional="hide"/>
+                                    <field name="discount" optional="hide"/>
+                                    <field name="price_subtotal" optional="hide" string="Subtotal(With Discount)"/>
+                                    <field name="price_subtotal_wo_disc"/>
+                                    <field name="price_total" optional="hide"/>
+
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Other Charges" name="'other_charges">
+                            <field name="other_charge_ids">
+                                <tree editable="bottom">
+                                     <field name="other_charge_id" required="1"/>
+                                    <field name="account_id"/>
+                                    <field name="based_on" required="1"/>
+                                    <field name="amt_rate"/>
+                                    <field name="amount" sum="Total"/>
+                                </tree>
+                            </field>
+                        </page>
+                           <page
+                    string="Revisions"
+                    attrs="{'invisible': ['&amp;',('has_old_revisions', '=', False), ('current_revision_id', '=', False)]}"
+                >
+                    <field
+                        name="old_revision_ids"
+                        domain="['|', ('active', '=', False), ('active', '=', True)]"
+                        context="{'active_test': 0}"
+                        attrs="{'invisible': [('has_old_revisions', '=', False)]}"
+                    >
+                        <tree>
+                            <field name="name" />
+                            <field name="create_date" string="Superseeded on" />
+                            <field name="create_uid" string="Superseeded by" />
+                            <field name="state" invisible="1" />
+                        </tree>
+                    </field>
+                    <group attrs="{'invisible': [('current_revision_id', '=', False)]}">
+                        <field name="current_revision_id" />
+                        <field name="has_old_revisions" invisible="1" />
+                    </group>
+                </page>
+                    </notebook>
+
+                    <group name="note_group" col="6">
+                        <group name="discount" colspan="2">
+                            <field name="discount_type"/>
+                            <field name="discount_rate"/>
+                        </group>
+
+                        <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">
+                            <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_discount" widget='monetary'
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_other_charges" widget='monetary'
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                <label for="amount_total"/>
+                                <button name="button_dummy"
+                                        string="(update)" type="object" class="oe_edit_only oe_link"/>
+                            </div>
+                            <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator"
+                                   widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group colspan="4">
+                            <field name="note" nolabel="1" placeholder="Terms and conditions..."/>
+                        </group>
+                        <div class="oe_clear"/>
+                    </group>
+
+
+                    <!--                      <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">-->
+                    <!--                                    <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                    <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                    <field name="amount_other_charges" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">-->
+                    <!--                                        <label for="amount_total" />-->
+                    <!--                                    </div>-->
+                    <!--                                    <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                </group>-->
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+
+        </field>
+
+    </record>
+    <record model='ir.ui.view' id='sale_quotation_tree_view'>
+        <field name="name">sale.quotation.tree.view</field>
+        <field name="model">sale.quotation</field>
+        <field name="arch" type="xml">
+            <tree default_order="partner_id asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_sale_quotation_tree" model="ir.actions.act_window">
+        <field name="name">Sales Quotation</field>
+        <field name="res_model">sale.quotation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sale_quotation_tree_view"/>
+
+    </record>
+
+
+<!--    <menuitem action="action_sale_quotation_tree" id="menu_sale_quotation" sequence="0" string="Sales Quotation"-->
+<!--              parent="sale.sale_order_menu" groups="base.group_user"/>-->
+
+</odoo>

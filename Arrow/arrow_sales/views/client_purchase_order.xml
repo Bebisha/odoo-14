@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.actions.act_window" id="action_create_estimate">
+        <field name="name">Sales Quotation</field>
+        <field name="res_model">sale.quotation</field>
+        <field name="view_mode">form,tree</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="domain">[('client_po_id','=',active_id)]</field>
+        <field name="context">{"default_client_po_id":active_id}</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_create_so">
+        <field name="name">Sales Order</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">form,tree</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="domain">[('client_po_id','=',active_id)]</field>
+        <field name="context">{"default_client_po_id":active_id}</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_create_cpo">
+        <field name="name">Client Purchase Order</field>
+        <field name="res_model">client.purchase.order</field>
+        <field name="view_mode">form,tree</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="domain">[('quotation_id','=',active_id)]</field>
+        <field name="context">{"default_quotation_id":active_id}</field>
+    </record>
+
+    <record id="client_purchase_order_form_view" model="ir.ui.view">
+        <field name="name">client.purchase.order.form.view</field>
+        <field name="model">client.purchase.order</field>
+        <field name="arch" type="xml">
+
+            <form>
+                <header>
+
+                    <button name="action_confirm" type="object" states="draft" string="Confirm" class="btn-primary"/>
+                    <button name="action_cancel" type="object" states="draft" string="Cancel"/>
+                    <button name="action_reset" type="object" states="confirm" string="Reset"/>
+
+                    <button name="create_quotation" type="object" string="Create Quotation" class="btn-primary"
+                            states="confirm"/>
+
+                    <button name="create_sale_order" type="object" string="Create Sale Order" class="btn-primary"
+                            states="confirm"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
+
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_quotation"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-list"
+                                attrs="{'invisible': [('quotation_count', '=', 0)]}">
+                            <field name="quotation_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" domain="[('approved','=',True)]" required="1"
+                                   attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="payment_term_id" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="date_order" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="narration" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="user_id"/>
+                            <field name="prepared_by_id" readonly="1"/>
+                            <field name="sales_coordinator" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="quotation_id"  domain="[('client_po_id','=',False),('partner_id','=',partner_id)]"  attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="reservation_id"  domain="[('partner_id','=',partner_id)]" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+
+                        </group>
+                        <group>
+                            <field name="company_id" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="local_po" string="LPO No" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="pricelist_id" string="Pricelist" options="{'no_create_edit':1, 'no_open': 1}"/>
+
+                            <field name="currency_id" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="currency_rate" readonly="0"
+                                   attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="transaction_type_id" required="1"/>
+                        </group>
+
+                    </group>
+
+
+                    <notebook>
+                        <page string="Products">
+
+                            <field name="purchase_line" attrs="{'readonly':[('state','in',['confirm','cancel'])]}">
+                                <tree editable="bottom">
+                                    <field name="sequence" optional="show" required="1" string="SI No"/>
+
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="coo" optional="hide"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="qty_delivered" optional="hide"/>
+                                    <field name="qty_invoiced" optional="hide"/>
+                                    <field name="product_uom" optional="hide"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_id" widget="many2many_tags" optional="show"/>
+                                    <field name="discount" optional="hide"/>
+                                    <field name="rate_in_ton" optional="hide"/>
+                                    <field name="price_subtotal" optional="hide" string="Subtotal(With Discount)"/>
+                                    <field name="price_subtotal_wo_disc"/>
+                                    <field name="price_total" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Other Charges" name="'other_charges">
+                            <field name="other_charge_ids"  attrs="{'readonly':[('state','in',['confirm','cancel'])]}">
+                                <tree editable="bottom">
+                                     <field name="other_charge_id" required="1"/>
+                                    <field name="account_id"/>
+                                    <field name="based_on" required="1"/>
+                                    <field name="amt_rate"/>
+                                    <field name="amount" sum="Total"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Other Info">
+                            <group>
+                                <group>
+                                    <field name="date_issue"
+                                           attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                                    <field name="apporved_by"
+                                           attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+
+                                </group>
+                                <group>
+                                    <field name="issue" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                                    <field name="rev" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+
+                                </group>
+                            </group>
+                        </page>
+
+                    </notebook>
+
+                    <group name="note_group" col="6">
+                        <group name="discount" colspan="2">
+                            <field name="discount_type" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                            <field name="discount_rate" attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                        </group>
+
+                        <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">
+                            <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_discount" widget='monetary'
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_other_charges" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                            <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                <label for="amount_total"/>
+                                <button name="button_dummy"
+                                        string="(update)" type="object" class="oe_edit_only oe_link"/>
+                            </div>
+                            <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator"
+                                   widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group colspan="4">
+                            <field name="note" nolabel="1" placeholder="Terms and conditions..."
+                                   attrs="{'readonly':[('state','in',['confirm','cancel'])]}"/>
+                        </group>
+                        <div class="oe_clear"/>
+                    </group>
+
+                    <!--                        <group name="note_group" col="6">-->
+                    <!--                            <group name="discount" colspan="2">-->
+                    <!--                            <field name="discount_type"/>-->
+                    <!--                            <field name="discount_rate"/>-->
+                    <!--                        </group>-->
+                    <!--                                <group colspan="4">-->
+                    <!--                                    <field name="note" nolabel="1" placeholder="Notes..."/>-->
+                    <!--                                </group>-->
+                    <!--                                <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">-->
+                    <!--                                    <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                    <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">-->
+                    <!--                                        <label for="amount_total" />-->
+                    <!--                                    </div>-->
+                    <!--                                    <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>-->
+                    <!--                                </group>-->
+                    <!--                                <div class="oe_clear"/>-->
+                    <!--                            </group>-->
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+
+        </field>
+
+    </record>
+    <record model='ir.ui.view' id='sale_quotation_tree_view'>
+        <field name="name">sale.quotation.tree.view</field>
+        <field name="model">sale.quotation</field>
+        <field name="arch" type="xml">
+            <tree default_order="partner_id asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record model='ir.ui.view' id='client_purchase_tree_view'>
+        <field name="name">client.purchase.tree.view</field>
+        <field name="model">client.purchase.order</field>
+        <field name="arch" type="xml">
+            <tree  default_order="partner_id asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_order"/>
+                <field name="payment_term_id"/>
+                <field name="company_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_client_purchase_order_tree" model="ir.actions.act_window">
+        <field name="name">Client Purchase Order</field>
+        <field name="res_model">client.purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="client_purchase_tree_view"/>
+
+    </record>
+
+
+    <!--    <menuitem action="action_client_purchase_order_tree" id="menu_client_purchase_order" sequence="0"-->
+    <!--              string="Client Purchase Order" parent="sale.sale_order_menu" groups="base.group_user"/>-->
+
+</odoo>

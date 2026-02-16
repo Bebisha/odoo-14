@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="view_purchase_requisition_form_inherited" model="ir.ui.view">
+            <field name="name">purchase.requisition.form.inherited</field>
+            <field name="model">purchase.requisition</field>
+            <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="attributes">
+                    <attribute name="string">Selling Price</attribute>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='qty_ordered']" position="after">
+                    <field name="pcs"/>
+                </xpath>
+                <xpath expr="//group/group[1]" position="replace">
+                    <group>
+                        <field name="is_quantity_copy" invisible="1"/>
+                        <field name="vendor_id" context="{'res_partner_search_mode': 'supplier'}" attrs="{'required': [('is_quantity_copy', '=', 'none')], 'readonly': [('state', 'in', ['ongoing','done'])]}"/>
+                        <field name="requested_user_id" string="Requested By" attrs="{'readonly': [('state','not in',('draft','in_progress','open'))]}" domain="[('share', '=', False)]"/>
+                        <field name="approved_user_id" string="Approved By" attrs="{'readonly': [('state','not in',('draft','in_progress','open'))]}" domain="[('share', '=', False)]"/>
+                        <field name="user_id" string="Prepared By" attrs="{'readonly': [('state','not in',('draft','in_progress','open'))]}" domain="[('share', '=', False)]"/>
+                        <field name="type_id" attrs="{'readonly': [('state','!=','draft')]}"/>
+                        <field name="currency_id" groups="base.group_multi_currency"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>
+
+

@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="purchase_order_form_inherited" model="ir.ui.view">
+            <field name="name">purchase.order.form.inherited</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='button_cancel']" position="after">
+                    <button name="%(arrow_sales.create_po_wizard)d" string="Print PO" type="action"
+                            class="oe_highlight" context="{'default_po_id': active_id}"/>
+                </xpath>
+                <xpath expr="//button[@name='button_approve']" position="replace">
+                    <button name="button_first_level_approve" type="object" string="Level1 Approval"
+                            class="oe_highlight"  attrs="{'invisible':[('state','not in',['draft','sent'])]}" groups="arrow_purchase_group.group_quality_control,arrow_purchase_group.group_sales_coordinator"/>
+<!--                    <button name="button_first_level_approve" attrs="{'invisible':['|',('purchase_type','=','import'),('state','not in',['draft','sent'])]}" id="s_coordinator"  type="object" string="Level1 Approval"-->
+<!--                            class="oe_highlight" groups="arrow_purchase_group.group_sales_coordinator"/>-->
+                    <button name="button_second_level_approve" states="first_level_approval" type="object"  string="Level2 Approval"
+                            class="oe_highlight" groups="purchase.group_purchase_manager"/>
+                    <button name="button_third_level_approve" attrs="{'invisible':[('state','not in',['second_level_approval','purchase_order'])]}"   string="Level3 Approve" type="object"
+                            class="oe_highlight" groups="arrow_purchase_group.group_management_directors"/>
+                </xpath>
+                <xpath expr="//header/field[@name='state']" position="replace">
+                     <field name="state" widget="statusbar" statusbar_visible="draft,sent,first_level_approval,second_level_approval,third_level_approval,purchase" readonly="1"/>
+                </xpath>
+                <xpath expr="//field[@name='currency_id']" position="after">
+
+                    <field name="purchase_type" required="1"/>
+                    <field name="transaction_type_id" required="1" domain="[('type','=','purchase')]"/>
+                </xpath>
+                <xpath expr="//button[@name='button_confirm'][1]" position="replace">
+                   <button name="button_confirm" type="object" invisible="1" string="Confirm Order" class="oe_highlight" id="bid_confirm"/>
+                </xpath>
+                <xpath expr="//button[@name='button_confirm'][2]" position="replace">
+                    <button name="button_confirm" type="object" states="third_level_approval,second_level_approval" string="Confirm Order" id="draft_confirm"/>
+<!--                    <button name="button_confirm" type="object" id="draft_confirm" states="third_level_approval,second_level_approval" string="Confirm Order" />-->
+                </xpath>
+                <xpath expr="//button[@name='action_create_invoice'][1]" position="attributes">
+                    <attribute name="attrs">{}</attribute>
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//button[@name='action_create_invoice'][2]" position="attributes">
+                    <attribute name="attrs">{}</attribute>
+                    <attribute name="invisible">1</attribute>
+
+                </xpath>
+                <xpath expr="//field[@name='date_order']" position="attributes">
+                    <attribute name="widget">date</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='date_approve']" position="attributes">
+                    <attribute name="widget">date</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='date_planned']" position="attributes">
+                    <attribute name="widget">date</attribute>
+                    <attribute name="string">ETA</attribute>
+
+                </xpath>
+
+                <xpath expr="//label[@for='date_planned']" position="attributes">
+                    <attribute name="string">ETA</attribute>
+
+                </xpath>
+                <xpath expr="//field[@name='effective_date']" position="after">
+                    <field name="request_uid" required="1" string="Requested By"/>
+                    <field name="create_uid" readonly="1" string="Prepared By"/>
+                </xpath>
+
+
+                <xpath expr="//notebook/page/group" position="attributes">
+                    <attribute name="string">Total</attribute>
+                </xpath>
+                <xpath expr="//notebook/page/group" position="after">
+                    <group class="oe_subtotal_footer oe_left" name="accrual">
+                        <group>
+                            <field name="accrual_type" widget="selection"/>
+                            <field name="accrual_rate"/>
+                        </group>
+                    </group>
+                    <group class="oe_subtotal_footer oe_left" name="discount">
+                        <group>
+                            <field name="discount_type" widget="selection"/>
+                            <field name="discount_rate"/>
+                        </group>
+                    </group>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <div class="oe_subtotal_footer oe_right">
+                        <group class=" oe_subtotal_footer oe_right" string="In Company Currency">
+                            <field name="converted_amount_untaxed" options="{'currency_field': 'company_currency'}"
+                                   force_save="1"/>
+                            <field name="converted_amount_tax" options="{'currency_field': 'company_currency'}"/>
+                            <field name="converted_amount_other_charges"
+                                   options="{'currency_field': 'company_currency'}"/>
+                            <field name="converted_amount_discount" options="{'currency_field': 'company_currency'}"/>
+                            <div class="oe_subtotal_footer_separator oe_inline">
+                                <label for="converted_amount_total"/>
+                            </div>
+                            <field name="converted_amount_total" nolabel="1" class="oe_subtotal_footer_separator"
+                                   options="{'currency_field': 'company_currency'}"/>
+                        </group>
+
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+
+                        <group class=" oe_subtotal_footer oe_right" string="Accrual Total">
+                            <field name="accrual_amount_diff" options="{'currency_field': 'company_currency'}" invisible="1"/>
+                            <!--                            <field name="accrual_amount_tax" options="{'currency_field': 'company_currency'}"/>-->
+                            <!--                            <field name="converted_amount_other_charges"-->
+                            <!--                                   options="{'currency_field': 'company_currency'}"/>-->
+                            <div class="oe_subtotal_footer_separator oe_inline">
+                                <label for="accrual_amount_diff"/>
+                            </div>
+                            <field name="accrual_amount_diff" nolabel="1" class="oe_subtotal_footer_separator"
+                                   options="{'currency_field': 'company_currency'}"/>
+                        </group>
+                    </div>
+                </xpath>
+                <xpath expr="//notebook/page" position="after">
+                    <page string="Other Charges" name="'other_charges">
+
+                        <field name="other_charge_ids" attrs="{'readonly': [('state', 'in', ('done', 'cancel'))]}">
+                            <tree editable="bottom">
+
+                                <field name="other_charge_id" required="1"/>
+                                <field name="account_id"/>
+                                <field name="based_on" required="1"/>
+                                <field name="amt_rate"/>
+                                <field name="amount" sum="Total"/>
+                            </tree>
+                        </field>
+
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='amount_tax']" position="after">
+                    <field name="amount_other_charges" options="{'currency_field': 'currency_id'}"/>
+                    <!--<div class="oe_subtotal_footer_separator oe_inline">-->
+                    <!--<label for="amount_discount"/>-->
+                    <!--</div>-->
+                    <field name="amount_discount" options="{'currency_field': 'currency_id'}"/>
+                </xpath>
+                <xpath expr="//field[@name='company_id']" position="after">
+                    <field name="currency_rate" readonly="0"/>
+                    <field name="usd_currency_rate" invisible="1"/>
+                    <field name="vat"/>
+                    <field name="eta" invisible="1"/>
+
+                </xpath>
+                <xpath expr="//field[@name='partner_ref']" position="replace">
+                    <field name="payment_term_id"/>
+                    <field name="company_currency" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='date_order']" position="before">
+                    <field name="partner_ref"/>
+                    <field name="store_total" invisible="1"/>
+                </xpath>
+
+
+                <!--              <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="attributes">-->
+                <!--                      <attribute name="string">Unit Price(AED)</attribute>-->
+                <!--              </xpath>-->
+                <xpath expr="//field[@name='order_line']/tree/field[@name='sequence']" position="replace">
+                    <field name="sequence" />
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='qty_received']" position="after">
+                    <field name="remaining_product_uom_qty"/>
+                    <field name="cancelled_qty" readonly="1" force_save="1" optional="hide"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='qty_received']" position="before">
+                    <field name="original_qty" string="Original Qty" optional="hide" force_save="1"
+                           attrs="{'invisible': [('state','=', 'draft')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_qty']" position="before">
+                    <field name="po_specification_id"
+                           options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" optional="hide"/>
+                    <field name="loc_id"
+                           options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" optional="hide"/>
+                    <field name="remarks"
+                           options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" optional="hide"/>
+
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='price_subtotal']" position="replace">
+                    <field name="price_subtotal" optional="hide" string="Subtotal(With Discount)"/>
+                    <field name="price_subtotal_wo_disc"/>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="attributes">
+                    <attribute name="options">{'currency_field': 'currency_id'}</attribute>
+                    <attribute name="widget">monetary</attribute>
+
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="after">
+                    <field name="price_unit_aed" widget="monetary" options="{'currency_field': 'company_currency'}"
+                           optional="hide"/>
+                    <field name="accrual_unit_amount" groups="purchase.group_purchase_manager" force_save="1" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                    <field name="accrual_sub_amount" force_save="1" widget="monetary"
+                           options="{'currency_field': 'company_currency'}" optional="hide"/>
+                    <field name="accrual_tax" force_save="1" widget="monetary"
+                           options="{'currency_field': 'company_currency'}" optional="hide"/>
+                    <field name="accrual_total_amount" force_save="1" widget="monetary"
+                           options="{'currency_field': 'company_currency'}" optional="hide"/>
+                    <field name="discount" force_save="1" widget="monetary"
+                           options="{'currency_field': 'company_currency'}" optional="hide"/>
+                    <field name="rate_in_ton" optional="hide"/>
+                    <field name="price_subtotal_comp_currency" string="Subtotal(Comp Curr)" optional="hide"/>
+                </xpath>
+                <xpath expr="//field[@name='currency_id']" position="after">
+                    <field name="attn"/>
+                </xpath>
+
+<!--                <xpath expr="//field[@name='date_order']" position="after">-->
+<!--                    <field name="po_date" string="PO Date" required="1"/>-->
+<!--                </xpath>-->
+
+            </field>
+        </record>
+
+        <record id="purchase_order_filter" model="ir.ui.view">
+            <field name="name">purchase.order.search.inherit.new</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+            <field name="arch" type="xml">
+                <field name="product_id" position="after">
+                    <field name="store_total" string="Amount" filter_domain="[('store_total','=',self)]"/>
+                </field>
+            </field>
+        </record>
+        <!--<record id="purchase_order_view_form_inherit_inh" model="ir.ui.view">-->
+        <!--<field name="name">purchase.order.form.inherit.inh</field>-->
+        <!--<field name="model">purchase.order</field>-->
+        <!--<field name="inherit_id" ref="purchase_stock.purchase_order_view_form_inherit"/>-->
+        <!--<field name="arch" type="xml">-->
+        <!--<xpath expr="//div[hasclass('oe_button_box')]/button[@name='action_view_picking']" position="replace">-->
+        <!--<button type="object" name="action_view_picking" class="oe_stat_button" icon="fa-truck" attrs="{'invisible':[('picking_ids','=',[])]}">-->
+        <!--<field name="picking_count" widget="statinfo" string="Receipts" help="Incoming Shipments"/>-->
+        <!--<field name="picking_ids" invisible="1"/>-->
+        <!--</button>-->
+        <!--</xpath>-->
+        <!--</field>-->
+        <!--</record>-->
+
+
+        <record id="po_specification_tree_view" model="ir.ui.view">
+            <field name="name">po.specification.tree</field>
+            <field name="model">po.specification</field>
+            <field name="arch" type="xml">
+                <tree string="Shelter Rent" editable="bottom">
+                    <field name="name" string="PO Specification"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="po_specification_act_window" model="ir.actions.act_window">
+            <field name="name">PO Specification</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">po.specification</field>
+            <field name="view_mode">tree</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new PO Specification.
+                </p>
+            </field>
+        </record>
+
+
+
+        <!-- This Menu Item must have a parent and an action -->
+
+        <!--        <menuitem id="menu_po_specification" name="PO Specification" parent="purchase.menu_purchase_config"-->
+        <!--                  action="po_specification_act_window"-->
+        <!--                  sequence="2"/>-->
+        <record id="po_line_tree_view" model="ir.ui.view">
+            <field name="name">purchase.order.line.tree</field>
+            <field name="model">purchase.order.line</field>
+            <field name="arch" type="xml">
+                <tree string="Purchase Order Lines" create="false">
+                            <field name="order_id"/>
+<!--                            <field name="name"/>-->
+                            <field name="partner_id" string="Vendor"/>
+                            <field name="product_id"/>
+                            <field name="price_unit"/>
+                            <field name="product_qty"/>
+                            <field name="product_uom" groups="uom.group_uom"/>
+                            <field name="price_subtotal" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+<!--                            <field name="date_planned" widget="date"/>-->
+                </tree>
+            </field>
+        </record>
+
+
+
+
+        <record model="ir.actions.act_window" id="po_line_act_window">
+              <field name="name">PO Lines</field>
+              <field name="res_model">purchase.order.line</field>
+              <field name="view_mode">tree</field>
+              <field name="view_id" ref="arrow_sales.po_line_tree_view"/>
+            </record>
+
+
+        <record id="cpo_line_tree_view" model="ir.ui.view">
+            <field name="name">client.purchase.line.tree</field>
+            <field name="model">client.purchase.line</field>
+            <field name="arch" type="xml">
+                <tree string="Purchase Order Lines" create="false">
+                            <field name="purchase_id"/>
+<!--                            <field name="partner_id" string="Vendor"/>-->
+                            <field name="product_id"/>
+                            <field name="price_unit"/>
+                            <field name="product_uom_qty"/>
+                            <field name="product_uom" groups="uom.group_uom"/>
+                            <field name="price_total" widget="monetary"/>
+                            <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+
+
+
+        <record model="ir.actions.act_window" id="cpo_line_act_window">
+              <field name="name">CPO Lines</field>
+              <field name="res_model">client.purchase.line</field>
+              <field name="view_mode">tree</field>
+              <field name="view_id" ref="arrow_sales.cpo_line_tree_view"/>
+            </record>
+    </data>
+</odoo>

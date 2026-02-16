@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_agedpartnerbalance">
+        <t t-call="web.html_container">
+            <t t-set="data_report_margin_top" t-value="12"/>
+            <t t-set="data_report_header_spacing" t-value="9"/>
+            <t t-set="data_report_dpi" t-value="110"/>
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <h2 position="centre"><p t-esc="data['heading']"/></h2>
+                    <h3 position="centre"><p t-esc="data['partner_type']"/></h3>
+
+                    <div class="row mt32">
+                        <div class="col-3">
+                            <strong>As On:</strong>
+                            <p t-esc="data['date_from']"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-reports">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Cr Days</th>
+                                <t t-foreach="range(int(data['0']['range'])-1, -1, -1)" t-as="heading_item">
+                                    <th class="text-right">
+                                        <t t-set="value" t-value="data[str(heading_item)]['name']"/>
+                                        <span t-esc="value"/>
+                                    </th>
+                                </t>
+                                <th class="text-right">Paid Amount</th>
+                                <th class="text-right">Balance</th>
+                                <th class="text-right">PDC Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="get_partner_lines" t-as="partner">
+                                <td>
+                                    <span t-esc="partner['name']"/>
+                                </td>
+                                <td>
+                                    <span t-esc="partner['payment_terms']"/>
+                                </td>
+                                <t t-foreach="range(int(partner['range_count'])-1, -1, -1)" t-as="data_item">
+                                    <td class="text-right">
+                                        <t t-set="value" t-value="partner[str(data_item)]"/>
+                                        <span t-esc="'%.2f'% value"/>
+                                    </td>
+                                </t>
+                                <td class="text-right">
+                                    <span t-esc="'%.2f'% partner['paid_ttl_amt']"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-esc="partner['total']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-esc="'%.2f'% partner['pdc_ttl_amt']"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

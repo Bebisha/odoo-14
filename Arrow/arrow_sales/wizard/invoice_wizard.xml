@@ -1,0 +1,37 @@
+<odoo>
+
+    <record id="view_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">view.invoice.wizard.form</field>
+        <field name="model">invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Warning">
+                <group>
+                    <field name="invoice_id"/>
+                    <field name="invoice_id_no"
+                           invisible="1"/> <!-- Needed for report generation of invoice for various currencies-->
+                    <field name="currency_id"/>
+                    <field name="currency_rate"/>
+                    <field name="with_cpo_seq"/>
+
+                </group>
+                <footer>
+                    <button string="Print" class="btn-primary" type="object" name="print_report"/>
+                    <button string="Print Excel" class="btn-primary" type="object" name="print_xls_report"/>
+
+                    <button string="Cancel" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="create_invoice_wizard" model="ir.actions.act_window">
+        <field name="name">Print Report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">invoice.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_invoice_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+
+</odoo>

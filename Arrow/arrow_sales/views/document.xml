@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+        <record id="view_document_filter_inherited" model="ir.ui.view">
+            <field name="name">documents.document.filter.inherited</field>
+            <field name="model">documents.document</field>
+            <field name="inherit_id" ref="documents.document_view_search"/>
+            <field name="arch" type="xml">
+                <field name="create_uid" position="after">
+                    <field name="mtc" string="MTC"/>
+                </field>
+            </field>
+        </record>
+</odoo>

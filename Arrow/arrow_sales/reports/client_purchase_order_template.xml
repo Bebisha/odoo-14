@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+     <!--<template id="arrow_external_layout_cpo">-->
+        <!--<t t-if="not o" t-set="o" t-value="doc"/>-->
+
+        <!--<t t-if="not company">-->
+            <!--&lt;!&ndash; Multicompany &ndash;&gt;-->
+            <!--<t t-if="company_id">-->
+                <!--<t t-set="company" t-value="company_id"/>-->
+            <!--</t>-->
+            <!--<t t-elif="o and 'company_id' in o">-->
+                <!--<t t-set="company" t-value="o.company_id.sudo()"/>-->
+            <!--</t>-->
+            <!--<t t-else="else">-->
+                <!--<t t-set="company" t-value="res_company"/>-->
+            <!--</t>-->
+        <!--</t>-->
+
+        <!--<div class="header">-->
+            <!--<div  style="font-weight: 700;">-->
+            <!--<div class="row mb8">-->
+                <!--<div class="col-6">-->
+                  <!--<strong><span t-field="company.name"/></strong><br/>-->
+                    <!--<strong> <t t-if="company.zip">P.O.BOX:<span t-esc="company.zip"></span>,</t> </strong>-->
+                    <!--<strong><span t-esc="company.city"></span><t t-if="company.city">,</t> </strong>-->
+                    <!--<strong><span t-esc="company.state_id.name"></span><t t-if="company.state_id.name">,</t> </strong>-->
+                    <!--<strong><t t-if="company.country_id"><t t-if="company.country_id.name == 'United Arab Emirates'">U.A.E</t><t  t-else=""> <span t-esc="company.country_id.code"/> </t> </t> </strong>-->
+                <!--</div>-->
+                <!--<div class="col-2"/>-->
+                <!--<div class="col-4 "  >-->
+<!--<img t-if="company.image_iso" t-att-src="image_data_uri(company.image_iso)" alt="Logo" style="max-height: 100px;"/>-->
+
+                <!--</div>-->
+            <!--</div>-->
+                 <!--<div class="row mb8">-->
+                      <!--<div class="col-4"/>-->
+                      <!--<div class="col-4">-->
+                                                  <!--<t t-if="is_client_po">-->
+                             <!--<span style="  font: bold 18px sans-serif ;text-align: center !important; word-spacing: 2px; font-weight: 900;margin-top:20px;">CLIENT PURCHASE ORDER</span>-->
+                        <!--</t>-->
+                      <!--</div>-->
+                      <!--<div class="col-4"/>-->
+
+                 <!--</div>-->
+            <!--</div>-->
+        <!--</div>-->
+
+        <!--<div class="article " t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">-->
+            <!--<t t-call="web.address_layout"/>-->
+            <!--<t t-raw="0"/>-->
+        <!--</div>-->
+
+        <!--<div class="footer o_boxed_footer">-->
+            <!--<div class="text-center">-->
+                <!--<ul class="list-inline">-->
+                    <!--<li t-if="company.phone" class="list-inline-item">Tel: <span t-field="company.phone"/></li>-->
+                    <!--<li t-if="company.email" class="list-inline-item">Mail: <span t-field="company.email"/></li>-->
+                    <!--<li t-if="company.website" class="list-inline-item">Web: <span t-field="company.website"/></li>-->
+                    <!--<li t-if="company.vat" class="list-inline-item"><t t-esc="(company.country_id.vat_label or 'Tax ID').replace(' ','\N{NO-BREAK SPACE}')"/>: <span t-esc="company.vat.replace(' ','\N{NO-BREAK SPACE}')"/></li>-->
+                <!--</ul>-->
+                <!--<div t-field="company.report_footer"/>-->
+                <!--<div t-if="report_type == 'pdf'">-->
+                    <!--Page: <span class="page"/> / <span class="topage"/>-->
+                <!--</div>-->
+            <!--</div>-->
+        <!--</div>-->
+    <!--</template>-->
+
+    <template id="arrow_external_layout_cpo">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+
+        <div class="header">
+            <div style="font-weight: 700;">
+                <div class="row mb8">
+                    <div class="col-6">
+                        <strong>
+                            <span t-field="company.name"/>
+                        </strong>
+                        <br/>
+                        <strong>
+                            <t t-if="company.zip">P.O.BOX:<span t-esc="company.zip"></span>,
+                            </t>
+                        </strong>
+                        <strong>
+                            <span t-esc="company.city"></span>
+                            <t t-if="company.city">,</t>
+                        </strong>
+                        <strong>
+                            <span t-esc="company.state_id.name"></span>
+                            <t t-if="company.state_id.name">,</t>
+                        </strong>
+                        <strong>
+                            <t t-if="company.country_id">
+                                <t t-if="company.country_id.name == 'United Arab Emirates'">U.A.E</t>
+                                <t t-else="">
+                                    <span t-esc="company.country_id.code"/>
+                                </t>
+                            </t>
+                        </strong>
+                    </div>
+                    <div class="col-2"/>
+                    <div class="col-4 ">
+                        <img src="/arrow_sales/static/img/arrow2.png" alt="Logo" style="max-height: 100px;"/>
+                        <br/>
+
+                    </div>
+                </div>
+                <div class="row mb8">
+                    <div class="col-4"/>
+                    <div class="col-4 text-center">
+                        <span style="  font: bold 18px sans-serif ;text-align: center !important; word-spacing: 2px; font-weight: 900;">CLIENT PURCHASE ORDER</span>
+                    </div>
+                    <div class="col-4"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="article " t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-call="web.address_layout"/>
+            <t t-raw="0"/>
+        </div>
+
+        <div class="footer o_boxed_footer">
+            <div class="text-center">
+                <ul class="list-inline">
+                    <li t-if="company.phone" class="list-inline-item">Tel: <span t-field="company.phone"/></li>
+                    <li t-if="company.email" class="list-inline-item">Mail: <span t-field="company.email"/></li>
+                    <li t-if="company.website" class="list-inline-item">Web: <span t-field="company.website"/></li>
+                    <li t-if="company.vat" class="list-inline-item"><t t-esc="(company.country_id.vat_label or 'Tax ID').replace(' ','\N{NO-BREAK SPACE}')"/>: <span t-esc="company.vat.replace(' ','\N{NO-BREAK SPACE}')"/></li>
+                </ul>
+                <div t-field="company.report_footer"/>
+                <div t-if="report_type == 'pdf'">
+                    Page: <span class="page"/> / <span class="topage"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+
+<template id="report_client_purchase_order_template">
+    <t t-call="arrow_sales.arrow_external_layout_cpo">
+        <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)" />
+<style>
+            table.rounded {
+    background: white !important;
+    border: 1px solid #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-spacing: 0px !important;
+    border-collapse: separate !important;
+    width:330px !important;
+            font-size:14px;
+
+
+}
+            table.caption {
+    background: white !important;
+    border: 1px solid #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-spacing: 0px !important;
+    border-collapse: separate !important;
+
+    width:100%;
+            font-size:14px;
+
+
+
+}
+table th.bg {
+    background: #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    text-align:center !important;
+    color:white !important;
+    font-size:14px;
+
+} table th.mainbg {
+
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    text-align:center !important;
+    color:black !important;
+    font-size:12px;
+
+
+    border-bottom:1px solid black;
+
+}
+table td.rborder {
+    border-right:1px solid black;
+    border-bottom:1px solid black;
+    padding-left:3px;
+    padding-right:3px;
+     font-size: 13px;
+
+}table td.bborder {
+    border-right:1px solid #102d78 !important;
+    border-top:1px solid #102d78 !important;
+    padding-left:3px;
+    padding-right:3px;
+     font-size: 13px;
+
+}
+        table td.rpad {
+
+    padding-left:3px;
+    padding-right:3px;
+     font-size:14px;
+
+} </style>
+        <div class="page">
+            <div class="oe_structure"/>
+
+<table  style="width:100%;margin-top:0px;">
+                <tr>
+                    <td  style="width:50%;padding-bottom:5px;padding-top:5px;padding-right:20px;">
+                        <table style="width:100%;">
+                            <tr>
+                                 <td style="padding-right:10px;" >M/s.:</td>
+                    <td  style="padding-right:10px;border-bottom:1px solid black;"><span t-esc="doc.partner_id.name"/></td>
+
+                </tr>
+                <tr>
+                    <td  style="padding-right:10px;" >P.O:</td>
+                    <td  style="padding-right:10px;"><t t-if="doc.partner_id.zip">P.O.Box:<span t-esc="doc.partner_id.parent_id.zip"/>, </t>
+                     <t t-if="doc.partner_id.parent_id.street"> <span t-esc="doc.partner_id.street"/>,</t>
+                         <t t-if="doc.partner_id.street2"> <span t-esc="doc.partner_id.street2"/>,</t>
+                         <t t-if="doc.partner_id.city"> <span t-esc="doc.partner_id.city"/>,</t>
+                        <t t-if="doc.partner_id.state_id"> <span t-esc="doc.partner_id.state_id.name"/>,</t>
+                         <t t-if="doc.partner_id.country_id"> <span t-esc="doc.partner_id.country_id.name"/>,</t>
+                        <t t-if="doc.partner_id.phone">TEL: <span t-esc="doc.partner_id.phone"/>,</t><br/>
+                        <t t-if="doc.partner_id.website"><span t-esc="doc.partner_id.website"/>,</t>
+
+                    </td>
+
+                            </tr>
+                             <tr>
+                                 <td  style="padding-right:10px;" >Narr.:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.narration"/> </td>
+
+                </tr>
+                        </table>
+                    </td>
+                    <td  style="width:50%;padding-bottom:5px;padding-top:5px;">
+                        <table style="width:100%;">
+                            <tr>
+                                 <td  style="padding-right:10px;" >No. :</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.name"/></td>
+
+                </tr>
+                <tr>
+                    <td style="padding-right:10px;"  >Date:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.date_order"/> </td>
+
+                            </tr> <tr>
+                    <td style="padding-right:10px;"  >Ref:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" > </td>
+
+                            </tr><tr>
+                    <td style="padding-right:10px;"  >LPO No:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.local_po"/> </td>
+
+                            </tr>
+                        </table>
+                    </td>
+
+                </tr>
+</table>
+           <br/>
+
+            <table  class="caption" style="border: 1px solid #102d78 !important;">
+                <thead>
+                    <tr>
+
+                        <t t-set="colspan"  t-value="5"/>
+                        <th class="text-center mainbg" style="width:6%;">SNo</th>
+                        <th class="text-center mainbg">Item Code</th>
+                        <th class="text-center mainbg">Weight in Tons</th>
+                        <th class="text-center mainbg">Description</th>
+                        <th class="text-center mainbg">Origin</th>
+                        <th class="text-center mainbg">Unit</th>
+                        <th class="text-center mainbg">Qty</th>
+                        <th class="text-center mainbg">Rate</th>
+                        <th class="text-center mainbg">Amount</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                     <t t-set="sl" t-value="1"/>
+
+                     <t t-foreach="doc.purchase_line" t-as="line">
+                         <tr>
+                              <td class="text-center rborder"><span t-esc="sl"/></td>
+ <td class="text-center rborder"><span t-esc="line.product_id.name"/></td>
+                              <td class="text-center rborder" ><span t-esc="line.product_id.weight"/></td>
+                              <td class="text-center rborder"><span t-esc="line.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_id.product_tmpl_id.origin_id.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_uom.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_uom_qty"/></td>
+                              <td class="text-center rborder">
+                                  <span t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                              </td>
+                              <td class="text-center " style="border-bottom:1px solid black;">
+                                  <span t-esc="line.price_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                              </td>
+                         </tr>
+                            <t t-set="sl" t-value="sl+1"/>
+                     </t>
+                    <tr>
+                        <td colspan="7">
+                            Note: <span t-esc="doc.note"/>
+                        </td>
+                        <td>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td   class="text-right " >Untaxed Amount</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Discount</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Taxes</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Grand Total</td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td>
+                             <table style="width:100%;">
+                                 <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_untaxed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_discount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_tax" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            <div>
+                <p>
+                    FOR <strong>MEZON STAINLESS STEEL FZCO</strong>
+                </p>
+            </div>
+            <div class="footer">
+                <table style="width:100%;margin-top:1px;">
+                    <tr>
+                        <th class="text-center rborder"  style="border: 1px solid black; width:20%">Rev #</th>
+                        <th class="text-center rborder" style=" border: 1px solid black;width:20%">Issue #</th>
+                        <th class="text-center rborder" style=" border: 1px solid black;width:20%">Date of Issue</th>
+                        <th class="text-center rborder" style="border: 1px solid black;width:20%">Apporved By</th>
+                        <th class="text-center rborder" style="border: 1px solid black;width:20%">Page #</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-field="doc.rev"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-field="doc.issue"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-esc="doc.date_issue"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-esc="doc.apporved_by.name"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span class="page"/> of <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </t>
+</template>
+
+    <!--CLIENT PO TEMPLATE W/O SEQUENCE-->
+<template id="report_client_purchase_order_sequence_template">
+    <t t-call="arrow_sales.arrow_external_layout_cpo">
+        <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)" />
+<style>
+            table.rounded {
+    background: white !important;
+    border: 1px solid #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-spacing: 0px !important;
+    border-collapse: separate !important;
+    width:330px !important;
+            font-size:14px;
+
+
+}
+            table.caption {
+    background: white !important;
+    border: 1px solid #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-spacing: 0px !important;
+    border-collapse: separate !important;
+
+    width:100%;
+            font-size:14px;
+
+
+
+}
+table th.bg {
+    background: #102d78 !important;
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    text-align:center !important;
+    color:white !important;
+    font-size:14px;
+
+} table th.mainbg {
+
+    border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    text-align:center !important;
+    color:black !important;
+    font-size:12px;
+
+
+    border-bottom:1px solid black;
+
+}
+table td.rborder {
+    border-right:1px solid black;
+    border-bottom:1px solid black;
+    padding-left:3px;
+    padding-right:3px;
+     font-size: 13px;
+
+}table td.bborder {
+    border-right:1px solid #102d78 !important;
+    border-top:1px solid #102d78 !important;
+    padding-left:3px;
+    padding-right:3px;
+     font-size: 13px;
+
+}
+        table td.rpad {
+
+    padding-left:3px;
+    padding-right:3px;
+     font-size:14px;
+
+} </style>
+        <div class="page">
+            <div class="oe_structure"/>
+
+<table  style="width:100%;margin-top:0px;">
+                <tr>
+                    <td  style="width:50%;padding-bottom:5px;padding-top:5px;padding-right:20px;">
+                        <table style="width:100%;">
+                            <tr>
+                                 <td style="padding-right:10px;" >M/s.:</td>
+                    <td  style="padding-right:10px;border-bottom:1px solid black;"><span t-esc="doc.partner_id.name"/></td>
+
+                </tr>
+                <tr>
+                    <td  style="padding-right:10px;" >P.O:</td>
+                    <td  style="padding-right:10px;"><t t-if="doc.partner_id.zip">P.O.Box:<span t-esc="doc.partner_id.parent_id.zip"/>, </t>
+                     <t t-if="doc.partner_id.parent_id.street"> <span t-esc="doc.partner_id.street"/>,</t>
+                         <t t-if="doc.partner_id.street2"> <span t-esc="doc.partner_id.street2"/>,</t>
+                         <t t-if="doc.partner_id.city"> <span t-esc="doc.partner_id.city"/>,</t>
+                        <t t-if="doc.partner_id.state_id"> <span t-esc="doc.partner_id.state_id.name"/>,</t>
+                         <t t-if="doc.partner_id.country_id"> <span t-esc="doc.partner_id.country_id.name"/>,</t>
+                        <t t-if="doc.partner_id.phone">TEL: <span t-esc="doc.partner_id.phone"/>,</t><br/>
+                        <t t-if="doc.partner_id.website"><span t-esc="doc.partner_id.website"/>,</t>
+
+                    </td>
+
+                            </tr>
+                             <tr>
+                                 <td  style="padding-right:10px;" >Narr.:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.narration"/> </td>
+
+                </tr>
+                        </table>
+                    </td>
+                    <td  style="width:50%;padding-bottom:5px;padding-top:5px;">
+                        <table style="width:100%;">
+                            <!--<tr>-->
+                                 <!--<td  style="padding-right:10px;" >No. :</td>-->
+                    <!--<td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.name"/></td>-->
+
+                <!--</tr>-->
+                <tr>
+                    <td style="padding-right:10px;"  >Date:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.date_order"/> </td>
+
+                            </tr> <tr>
+                    <td style="padding-right:10px;"  >Ref:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" > </td>
+
+                            </tr><tr>
+                    <td style="padding-right:10px;"  >LPO No:</td>
+                    <td style="padding-right:10px;border-bottom:1px solid black;" ><span t-esc="doc.local_po"/> </td>
+
+                            </tr>
+                        </table>
+                    </td>
+
+                </tr>
+</table>
+           <br/>
+
+            <table  class="caption" style="border: 1px solid #102d78 !important;">
+                <thead>
+                    <tr>
+
+                        <t t-set="colspan"  t-value="5"/>
+                        <th class="text-center mainbg" style="width:6%;">SNo</th>
+                        <th class="text-center mainbg">Item Code</th>
+                        <th class="text-center mainbg">Weight in Tons</th>
+                        <th class="text-center mainbg">Description</th>
+                        <th class="text-center mainbg">Origin</th>
+                        <th class="text-center mainbg">Unit</th>
+                        <th class="text-center mainbg">Qty</th>
+                        <th class="text-center mainbg">Rate</th>
+                        <th class="text-center mainbg">Amount</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                     <t t-set="sl" t-value="1"/>
+
+                     <t t-foreach="doc.purchase_line" t-as="line">
+                         <tr>
+                              <td class="text-center rborder"><span t-esc="sl"/></td>
+ <td class="text-center rborder"><span t-esc="line.product_id.name"/></td>
+                              <td class="text-center rborder" ><span t-esc="line.product_id.weight"/></td>
+                              <td class="text-center rborder"><span t-esc="line.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_id.product_tmpl_id.origin_id.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_uom.name"/></td>
+                              <td class="text-center rborder"><span t-esc="line.product_uom_qty"/></td>
+                              <td class="text-center rborder">
+                                  <span t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                              </td>
+                              <td class="text-center " style="border-bottom:1px solid black;">
+                                  <span t-esc="line.price_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                              </td>
+                         </tr>
+                            <t t-set="sl" t-value="sl+1"/>
+                     </t>
+                    <tr>
+                        <td colspan="7">
+                            Note: <span t-esc="doc.note"/>
+                        </td>
+                        <td>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td   class="text-right " >Untaxed Amount</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Discount</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Taxes</td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right " >Grand Total</td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td>
+                             <table style="width:100%;">
+                                 <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_untaxed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_discount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_tax" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td   class="text-right ">
+                                        <strong><span t-esc="doc.amount_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></strong>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            <div>
+                <p>
+                    FOR <strong>MEZON STAINLESS STEEL FZCO</strong>
+                </p>
+            </div>
+            <div class="footer">
+                <table style="width:100%;margin-top:1px;">
+                    <tr>
+                        <th class="text-center rborder"  style="border: 1px solid black; width:20%">Rev #</th>
+                        <th class="text-center rborder" style=" border: 1px solid black;width:20%">Issue #</th>
+                        <th class="text-center rborder" style=" border: 1px solid black;width:20%">Date of Issue</th>
+                        <th class="text-center rborder" style="border: 1px solid black;width:20%">Apporved By</th>
+                        <th class="text-center rborder" style="border: 1px solid black;width:20%">Page #</th>
+                    </tr>
+                    <tr>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-field="doc.rev"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-field="doc.issue"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-esc="doc.date_issue"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span t-esc="doc.apporved_by.name"/></td>
+                        <td class="text-center rborder" style="border: 1px solid black; width:20%"><span class="page"/> of <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </t>
+</template>
+
+
+
+<template id="report_client_purchase_order">
+     <t t-set="is_client_po" t-value="True"/>
+    <t t-call="web.html_container"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="arrow_sales.report_client_purchase_order_template" t-lang="doc.partner_id.lang"/>
+
+    </t>
+</template>
+
+<template id="report_client_purchase_order_sequence">
+     <t t-set="is_client_po" t-value="True"/>
+    <t t-call="web.html_container"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="arrow_sales.report_client_purchase_order_sequence_template" t-lang="doc.partner_id.lang"/>
+
+    </t>
+</template>
+
+</odoo>

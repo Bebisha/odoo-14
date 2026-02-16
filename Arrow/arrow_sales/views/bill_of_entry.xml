@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="bill_of_entry_form_view" model="ir.ui.view">
+        <field name="name">bill.of.entry.form.view</field>
+        <field name="model">bill.of.entry</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
+                    <button name="confirm" type="object" string="Confirm" class="btn-primary" states="draft"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="be_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="partner_id" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="boe_type"/>
+                            <field name="po_number"/>
+                        </group>
+                        <group>
+                            <field name="do_number"/>
+                            <field name="do_date"/>
+                            <field name="currency_id"/>
+                            <field name="boe_value"/>
+
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="origin_country_id" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_edit': True}"/>
+                            <field name="arrival_date" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                        </group>
+                        <group>
+                            <field name="voyage_no" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="boe_weight"/>
+                            <field name="boe_volume" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                        </group>
+                        <group>
+                            <field name="packages"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="point_of_shipment"/>
+                            <field name="port_of_discharge"/>
+                              <field name="port_expiry"  attrs="{'invisible': [('boe_type','=','local')]}"/>
+                            <field name="boe_expiry"  attrs="{'invisible': [('boe_type','!=','local')]}"/>
+
+                        </group>
+                        <group>
+                            <field name="carrier_name" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                            <field name="carriers_agent" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                            <field name="vessel_fight_no" attrs="{'invisible': [('boe_type','=','local')]}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="deposit_ref" invisible="1"/>
+                            <field name="bl_awb_no"/>
+                            <field name="ttl_containers"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="warehouse_id" invisible="1" options="{'no_create': True, 'no_edit': True}"/>
+                        </group>
+                        <group>
+
+                        </group>
+                    </group>
+                    <group colspan="4" string="Remarks">
+                        <field name="remarks" nolabel="1" placeholder="Remarks"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+
+        </field>
+
+    </record>
+    <record model='ir.ui.view' id='bill_of_entry_tree_view'>
+        <field name="name">bill.of.entry.tree.view</field>
+        <field name="model">bill.of.entry</field>
+        <field name="arch" type="xml">
+            <tree default_order="name desc">
+                <field name="boe_type"/>
+                <field name="be_date"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="boe_value"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_bill_of_entry_tree" model="ir.actions.act_window">
+        <field name="name">Bill Of Entry</field>
+        <field name="res_model">bill.of.entry</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="bill_of_entry_tree_view"/>
+
+    </record>
+    <record id="stock_bill_of_entry_form_view" model="ir.ui.view">
+        <field name="name">stock.bill.of.entry.form.view</field>
+        <field name="model">stock.bill.of.entry</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="boe_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="boe_type"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="quantity" readonly="1" force_save="1"/>
+                            <field name="available_qty"/>
+                            <field name="on_hand" invisible="1"/>
+                            <field name="uom_id"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="warehouse_id"/>
+                            <field name="cost"/>
+                            <br/>
+                            <field name="comments"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="All Stock" name="all_stock">
+                            <field name="all_stock" readonly="1">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="reference" string="Reference" invisible="context.get('no_reference', False)"/>
+                                    <field name="lot_id" groups="stock.group_production_lot"/>
+                                    <field name="location_id"/>
+                                    <field name="location_dest_id"/>
+                                    <field name="qty_done" string="Quantity Done"/>
+                                    <field name="product_uom_id" options="{'no_open': True, 'no_create': True}"
+                                           string="Unit of Measure" groups="uom.group_uom"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Reserved Stock" name="res_stock">
+                            <field name="reserved_stock">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="reference" string="Reference" invisible="context.get('no_reference', False)"/>
+                                    <field name="lot_id" groups="stock.group_production_lot"/>
+                                    <field name="location_id"/>
+                                    <field name="location_dest_id"/>
+                                    <field name="product_uom_qty" string="Quantity Reserved"/>
+                                    <field name="product_uom_id" options="{'no_open': True, 'no_create': True}"
+                                           string="Unit of Measure" groups="uom.group_uom"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record model='ir.ui.view' id='stock_bill_of_entry_tree_view'>
+        <field name="name">stock.bill.of.entry.tree.view</field>
+        <field name="model">stock.bill.of.entry</field>
+        <field name="arch" type="xml">
+            <tree default_order="name desc">
+                <field name="complete_name"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="quantity" readonly="1" force_save="1"/>
+                <field name="available_qty" string="Available Qty"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_stock_bill_entry_search" model="ir.ui.view">
+        <field name="name">stock.bill.of.entry.search</field>
+        <field name="model">stock.bill.of.entry</field>
+        <field name="arch" type="xml">
+            <search string="Bill of Entry Search">
+                <field name="name" string="BOE"/>
+                <field name="product_id"/>
+                <field name="boe_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_bill_of_entry_tree" model="ir.actions.act_window">
+        <field name="name">Stock Bill Of Entry</field>
+        <field name="res_model">stock.bill.of.entry</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="stock_bill_of_entry_tree_view"/>
+        <field name="search_view_id" ref="view_stock_bill_entry_search" />
+    </record>
+
+
+    <!--    <menuitem parent="stock.menu_stock_inventory_control" action="action_bill_of_entry_tree" name="BOE"-->
+    <!--              id="menu_boe_new"/>-->
+    <!--    <menuitem action="action_stock_bill_of_entry_tree" name="Stock BOE" id="menu_stock_boe"-->
+    <!--              parent="stock.menu_stock_warehouse_mgmt"/>-->
+
+</odoo>

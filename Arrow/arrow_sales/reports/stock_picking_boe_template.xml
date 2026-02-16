@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_picking_beo_template">
+        <t t-call="arrow_sales.arrow_external_layout_picking">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
+            <style>
+                table.rounded {
+                background: white !important;
+                border: 1px solid black !important;
+                border-top-right-radius: 0px !important;
+                border-bottom-right-radius: 0px !important;
+                border-top-left-radius: 0px !important;
+                border-bottom-left-radius: 0px !important;
+                border-spacing: 0px !important;
+                border-collapse: separate !important;
+                width:330px !important;
+                font-size:14px;
+
+
+                }
+                table.caption {
+                background: white !important;
+                border: 1px solid black !important;
+                border-top-right-radius: 0px !important;
+                border-bottom-right-radius: 0px !important;
+                border-top-left-radius: 0px !important;
+                border-bottom-left-radius: 0px !important;
+                border-spacing: 0px !important;
+                border-collapse: separate !important;
+
+                width:100%;
+                font-size:14px;
+
+
+                }
+                table th.bg {
+                background: #102d78 !important;
+                border-top-right-radius: 0px !important;
+                border-bottom-right-radius: 0px !important;
+                border-top-left-radius: 0px !important;
+                border-bottom-left-radius: 0px !important;
+                text-align:center !important;
+                color:white !important;
+                font-size:14px;
+
+                } table th.mainbg {
+
+                border-top-right-radius: 0px !important;
+                border-bottom-right-radius: 0px !important;
+                border-top-left-radius: 0px !important;
+                border-bottom-left-radius: 0px !important;
+                text-align:center !important;
+                color:black !important;
+                font-size:12px;
+
+
+                border-bottom:1px solid black;
+
+                }
+                table td.rborder {
+                border-right:1px solid black;
+                border-bottom:1px solid black;
+                padding-left:3px;
+                padding-right:3px;
+                font-size: 13px;
+
+                }table td.bborder {
+                border-right:1px solid black !important;
+                border-top:1px solid black !important;
+                padding-left:3px;
+                padding-right:3px;
+                font-size: 13px;
+
+                }
+                table td.rpad {
+
+                padding-left:3px;
+                padding-right:3px;
+                font-size:14px;
+
+                }
+            </style>
+            <div class="page">
+                <div class="oe_structure"/>
+
+                <table style="width:100%;margin-top:0px;border:1px solid black;">
+                    <tr>
+                        <td style="width:50%;padding-bottom:5px;padding-top:5px;padding-right:20px;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="padding-right:10px;"></td>
+                                    <td style="padding-right:10px;">
+                                        <span t-esc="doc.partner_id.name"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;"></td>
+                                    <td style="padding-right:10px;">
+                                        <t t-if="doc.partner_id.zip">P.O.Box:<span
+                                                t-esc="doc.partner_id.parent_id.zip"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.parent_id.street"><span t-esc="doc.partner_id.street"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.street2"><span t-esc="doc.partner_id.street2"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.city"><span t-esc="doc.partner_id.city"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.state_id"><span t-esc="doc.partner_id.state_id.name"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.country_id"><span
+                                                t-esc="doc.partner_id.country_id.name"/>,
+                                        </t>
+                                        <t t-if="doc.partner_id.phone">TEL:<span t-esc="doc.partner_id.phone"/>,
+                                        </t>
+                                        <br/>
+                                        <t t-if="doc.partner_id.website"><span t-esc="doc.partner_id.website"/>,
+                                        </t>
+
+                                    </td>
+
+                                </tr>
+                                <tr t-if="doc.picking_type_code=='outgoing'">
+                                    <td style="padding-right:10px;"></td>
+                                    <td style="padding-right:10px;">Vehicle No:
+                                        <span t-field="doc.vehicle_id"/>
+                                    </td>
+
+                                </tr>
+                                <tr t-if="doc.picking_type_code=='outgoing'">
+                                    <td style="padding-right:10px;"></td>
+                                    <td style="padding-right:10px;">Driver Name:
+                                        <span t-field="doc.driver_id"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;"></td>
+                                    <td style="padding-right:10px;">Remarks:
+                                        <span t-field="doc.heat_number_remarks"/>
+                                    </td>
+
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="width:50%;padding-bottom:5px;padding-top:5px;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="padding-right:10px;">No.:</td>
+                                    <td style="padding-right:10px;">
+                                        <span t-esc="doc.name"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;">Date:</td>
+                                    <td style="padding-right:10px;">
+                                        <span t-esc="doc.scheduled_date"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;">Ref:</td>
+                                    <td style="padding-right:10px;"></td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;">Order No:</td>
+                                    <td style="padding-right:10px;">
+                                        <span t-esc="doc.origin"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="padding-right:10px;">Client PO:</td>
+                                    <td style="padding-right:10px;">
+                                        <span t-esc="doc.client_po_id.name"/>
+                                    </td>
+
+                                </tr>
+                            </table>
+                        </td>
+
+                    </tr>
+                </table>
+                <br/>
+
+                <table class="caption" style="border: 1px solid black !important;">
+                    <thead>
+                        <tr>
+
+                            <t t-set="colspan" t-value="5"/>
+                            <th class="text-center mainbg" style="width:6%;">SNo</th>
+                            <th class="text-center mainbg">Description of Goods</th>
+                            <th class="text-center mainbg">Demand Qty</th>
+                            <th class="text-center mainbg">Delivered Qty</th>
+                            <th class="text-center mainbg">UOM</th>
+                            <th class="text-center mainbg">BOE</th>
+                            <th class="text-center mainbg">Rate</th>
+                            <th class="text-center mainbg">Amount Excl. VAT</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="sl" t-value="1"/>
+
+                        <t t-foreach="doc.move_ids_without_package" t-as="line">
+                            <tr>
+                                <td class="text-center rborder">
+                                    <span t-esc="line['cpo_sequence']"/>
+                                </td>
+
+                                <td class="text-center rborder">
+                                    <span t-esc="line['name']"/>
+                                </td>
+                                <td class="text-center rborder">
+                                    <span t-esc="line['product_uom_qty']"/>
+                                </td>
+                                 <td class="text-center rborder">
+                                    <span t-esc="line['quantity_done']"/>
+                                </td>
+                                  <td class="text-center rborder">
+                                    <t t-if="line.product_uom">
+                                    <span t-esc="line.product_uom.name"/>
+                                    </t>
+                                </td>
+                                  <td class="text-center rborder">
+                                    <span t-esc="line.boe_id.name"/>
+                                </td>
+                                 <td class="text-center rborder">
+                                    <span t-esc="line['price_unit']"/>
+                                </td>
+
+                                   <td class="text-center rborder">
+                                    <span t-esc="line['price_subtotal']"/>
+                                </td>
+
+
+                            </tr>
+                            <!--                         <tr>-->
+                            <!--                              <td class="text-center rborder"><span t-esc="sl"/></td>-->
+                            <!--                              <td class="text-center rborder"><span t-esc="line.product_id.name">-</span> <span t-esc="line.product_id.default_code"/></td>-->
+                            <!--                              <td class="text-center rborder" ><span t-esc="line.product_uom_qty"/> </td>-->
+                            <!--                              <td class="text-center rborder" ><span t-esc="line.quantity_done"/> </td>-->
+                            <!--                              <td class="text-center rborder"><span t-esc="line.product_uom.name"/></td>-->
+                            <!--                              <td class="text-center rborder"><span t-esc="line.price_unit"/></td>-->
+                            <!--                              <td class="text-center rborder"><span t-esc="line.price_subtotal"/></td>-->
+
+                            <!--                         </tr>-->
+                            <t t-set="sl" t-value="sl+1"/>
+                        </t>
+                        <tr>
+                            <td colspan="4"></td>
+                            <td class="text-right">Total</td>
+                            <td class="text-right">
+                                <span t-esc="doc.amount_total"/>
+                            </td>
+                        </tr>
+                        <!--                    <tr>-->
+                        <!--                        <td colspan="6"><strong><u>Notes and Remarks</u></strong><br/><span t-esc="doc.note"/> </td>-->
+                        <!--                    </tr>-->
+
+                    </tbody>
+                </table>
+                <br/>
+                <strong>
+                    <u>Notes and Remarks</u>
+                </strong>
+                <br/>
+                <table style="width:100%;">
+                    <t t-foreach="doc.technical_notes" t-as="gn">
+                        <tr>
+                            <td>-
+                                <span t-esc="gn.note"/>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+                <br/>
+                <br/>
+                <br/>
+                <br/>
+                <div t-if="doc.picking_type_code=='outgoing'" class="row calibri_15px" style="margin-top: 0px;">
+                    <div class="col-4">
+                        <div style="text-align:center;">
+
+                            <hr style="border-top: dotted 1px;"/>
+                        </div>
+                        <div style="text-align:center;margin-top:0px;">
+                            <b>
+                                <span>Reciver's Signature By</span>
+                            </b>
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+
+                        <hr style="border-top: dotted 1px;"/>
+
+                        <div style="text-align:center;margin-top:0px;">
+                            <b>
+                                <span>Checked By</span>
+                            </b>
+                        </div>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div style="text-align:center;">
+                            <hr style="border-top: dotted 1px;"/>
+                        </div>
+                        <div style="text-align:center;margin-top:0px;">
+                            <b>
+                                <span>For
+                                    <span t-esc="doc.company_id.name"/>
+                                </span>
+                            </b>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="doc.picking_type_code=='incoming'" class="row calibri_15px" style="margin-top: 0px;">
+                    <div class="col-4">
+
+                    </div>
+
+                    <div class="col-4">
+
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div style="text-align:center;">
+                            Received in Good Condition
+                            <hr style="border-top: dotted 1px;"/>
+                        </div>
+                        <div style="text-align:center;margin-top:0px;">
+                            <b>
+                                <span>For
+                                    <span t-esc="doc.company_id.name"/>
+                                </span>
+                            </b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <template id="report_picking_boe">
+        <t t-set="is_client_po" t-value="True"/>
+        <t t-call="web.html_container"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="arrow_sales.report_picking_beo_template" t-lang="doc.partner_id.lang"/>
+
+        </t>
+    </template>
+
+</odoo>

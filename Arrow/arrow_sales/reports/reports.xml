@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+         <report
+            id="action_report_client_purchase-order_sequence"
+            string="Client Purchase Order w/o Sequence"
+            model="client.purchase.order"
+            report_type="qweb-pdf"
+            file="arrow_sales.report_client_purchase_order_sequence"
+            name="arrow_sales.report_client_purchase_order_sequence"
+            print_report_name="'CPO - %s' % (object.name)"
+         />
+
+         <report
+            id="action_report_client_purchase-order"
+            string="Client Purchase Order"
+            model="client.purchase.order"
+            report_type="qweb-pdf"
+            file="arrow_sales.report_client_purchase_order"
+            name="arrow_sales.report_client_purchase_order"
+            print_report_name="'CPO - %s' % (object.name)"
+         />
+     <report
+            string="Purchase Order"
+            id="purchase.action_report_purchase_order"
+            model="purchase.order"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_purchaseorder"
+            file="arrow_sales.report_purchaseorder"
+            print_report_name="
+                (object.state in ('draft', 'sent') and 'Request for Quotation - %s' % (object.name) or
+                'Purchase Order - %s' % (object.name))"
+        />
+    <report
+            string="Purchase Voucher"
+            id="action_report_purchasevoucher"
+            model="account.move"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_purchasevoucher"
+            file="arrow_sales.report_purchasevoucher"
+            print_report_name="(object._get_report_base_filename())"
+            groups="account.group_account_invoice"
+        />
+
+        <report
+            string="Request for Quotation"
+            id="purchase.report_purchase_quotation"
+            model="purchase.order"
+            report_type="qweb-pdf"
+            name="purchase.report_purchasequotation"
+            file="purchase.report_purchasequotation"
+            print_report_name="'Request for Quotation - %s' % (object.name)"
+            menu = "False"
+        />
+<!--    <report-->
+<!--            id="action_report_sales_quotation"-->
+<!--            string="Quotation"-->
+<!--            model="sale.quotation"-->
+<!--            report_type="qweb-pdf"-->
+<!--            file="arrow_sales.report_sales_quotation"-->
+<!--            name="arrow_sales.report_sales_quotation"-->
+<!--            print_report_name="'Quotation - %s' % (object.name)"-->
+<!--         />-->
+     <report
+            id="sale.action_report_saleorder"
+            string="Order"
+            model="sale.order"
+            report_type="qweb-pdf"
+            file="arrow_sales.report_sales_order"
+            name="arrow_sales.report_sales_order"
+            print_report_name="'Order - %s' % (object.name)"
+        />
+    <report
+        id="report_so_appointment"
+        string="Sale Order"
+        model="sale.order"
+        report_type="qweb-pdf"
+        name="arrow_sales.so_currency_report"
+        file="arrow_sales.so_currency_report"
+        print_report_name="'Order - %s' % (object.sale_id.name)"
+        menu="False"
+    />
+
+     <report
+        id="report_so_appointment_xls"
+        string="Sale Order"
+        model="sale.order"
+        report_type="xlsx"
+        name="arrow_sales.so_currency_xls_report"
+        file="arrow_sales.so_currency_xls_report"
+        menu="False"
+    />
+        <record id="purchase.action_report_purchase_order" model="ir.actions.report">
+            <field name="name">Purchase Order</field>
+            <field name="model">purchase.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">arrow_sales.report_purchaseorder</field>
+            <field name="report_file">arrow_sales.report_purchaseorder</field>
+            <field name="print_report_name">
+                (object.state in ('draft', 'sent') and 'Request for Quotation - %s' % (object.name) or
+                'Purchase Order - %s' % (object.name))</field>
+            <field name="binding_model_id" ref="model_purchase_order"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="arrow_sales.paperformat_po"/>
+        </record>
+
+    <report
+        id="report_so_appointment_cpo"
+        string="Sale Order"
+        model="sale.order"
+        report_type="qweb-pdf"
+        name="arrow_sales.so_currency_report_cpo"
+        file="arrow_sales.so_currency_report_cpo"
+        print_report_name="'Order - %s' % (object.sale_id.name)"
+        menu="False"
+    />
+    <report
+        id="report_po_appointment"
+        string="Purchase Order"
+        model="purchase.order"
+        report_type="qweb-pdf"
+        name="arrow_sales.po_currency_report"
+        file="arrow_sales.po_currency_report"
+        print_report_name="'Order - %s' % (object.po_id.name)"
+        menu="False"
+    />
+    <report
+        id="report_invoice_appointment"
+        string="Invoice"
+        model="account.move"
+        report_type="qweb-pdf"
+        name="arrow_sales.invoice_currency_report"
+        file="arrow_sales.invoice_currency_report"
+        print_report_name="'Order - %s' % (object.invoice_id.name)"
+        menu="False"
+    />
+
+    <report
+        id="report_invoice_appointment_xls"
+        string="Invoice"
+        model="account.move"
+        report_type="xlsx"
+        name="arrow_sales.invoice_currency_xls_report"
+        file="arrow_sales.invoice_currency_xls_report"
+        menu="False"
+    />
+
+     <report
+        id="report_invoice_appointment_cpo"
+        string="Invoice"
+        model="account.move"
+        report_type="qweb-pdf"
+        name="arrow_sales.invoice_currency_report_cpo"
+        file="arrow_sales.invoice_currency_report_cpo"
+        print_report_name="'Order - %s' % (object.invoice_id.name)"
+        menu="False"
+    />
+
+    <report
+            string="Quote with options"
+            id="action_report_sales_quotation_with_options"
+            model="sale.quotation"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_sales_quotation_with_option"
+            file="arrow_sales.report_sales_quotation_with_option"
+           print_report_name="'Quotation with option - %s' % (object.name)"
+
+        />
+      <report
+            string="Delivery Slip"
+            id="stock.action_report_delivery"
+            model="stock.picking"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_picking"
+            file="arrow_sales.report_picking"
+            print_report_name="'Delivery Slip - %s - %s' % (object.partner_id.name or '', object.name)"
+        />
+
+
+       <report
+            string="Delivery Slip with CPO"
+            id="action_report_delivery_with_cpo"
+            model="stock.picking"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_picking_cpo"
+            file="arrow_sales.report_picking_cpo"
+            print_report_name="'Delivery Slip - %s - %s' % (object.partner_id.name or '', object.name)"
+        />
+
+       <report
+            string="Delivery Slip with BOE"
+            id="action_report_delivery_with_boe"
+            model="stock.picking"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_picking_boe"
+            file="arrow_sales.report_picking_boe"
+            print_report_name="'Delivery Slip - %s - %s' % (object.partner_id.name or '', object.name)"
+        />
+
+    <report
+            string="Delivery Slip W/O Price"
+            id="action_report_delivery_wo_price"
+            model="stock.picking"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_picking_wo_price"
+            file="arrow_sales.report_picking_wo_price"
+            print_report_name="'Delivery Slip - %s - %s' % (object.partner_id.name or '', object.name)"
+        />
+       <report
+            string="Quote without options"
+            id="action_report_sales_quotation_without_options"
+            model="sale.quotation"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_sales_quotation_without_option"
+            file="arrow_sales.report_sales_quotation_without_option"
+           print_report_name="'Quotation without option- %s' % (object.name)"
+
+        />
+      <report
+            id="account.account_invoices"
+            model="account.move"
+            string="Invoices"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_invoice_with_payments"
+            file="arrow_sales.report_invoice_with_payments"
+            attachment="(object.state == 'posted') and ((object.name or 'INV').replace('/','_')+'.pdf')"
+            print_report_name="(object._get_report_base_filename())"
+            groups="account.group_account_invoice"
+        />
+
+    <report
+            id="account.account_invoices_without_payment"
+            model="account.move"
+            string="Invoices without Payment"
+            report_type="qweb-pdf"
+            name="account.report_invoice"
+            file="account.report_invoice"
+            attachment="(object.state == 'posted') and ((object.name or 'INV').replace('/','_')+'.pdf')"
+            print_report_name="(object._get_report_base_filename())"
+            menu="False"
+        />
+
+      <report
+            id="invoice_report_with_usd"
+            model="account.move"
+            string="Invoices with USD"
+            report_type="qweb-pdf"
+            name="arrow_sales.report_invoice_with_usd"
+            file="arrow_sales.report_invoice_with_usd"
+                        attachment="(object.state == 'posted') and ((object.name or 'INV').replace('/','_').replace('INV','USD_INV')+'.pdf')"
+            print_report_name="(object._get_report_base_filename())"
+
+
+
+        />
+<!--    <record id="report_so_appointment" model="ir.actions.report">-->
+<!--            <field name="name">Order - %s' % (object.sale_id.name)</field>-->
+<!--            <field name="model">sale.order</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">arrow_sales.appointment_report</field>-->
+<!--            <field name="report_file">arrow_sales.appointment_report</field>-->
+<!--            <field name="binding_model_id" ref="sale.model_sale_order"/>-->
+<!--            <field name="binding_type">report</field>-->
+<!--    </record>-->
+
+</odoo>

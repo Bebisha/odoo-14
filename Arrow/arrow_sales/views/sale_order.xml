@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+
+        <record id="sale_view_order_tree_inherited" model="ir.ui.view">
+            <field name="name">sale.view.order.tree.inherited</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_tree"/>
+            <field name="arch" type="xml">
+                <field name="invoice_status" position="after">
+                    <field name="delivery_status"/>
+                    <field name="report_currency_id"/>
+
+                </field>
+            </field>
+        </record>
+
+        <record id="sale_view_order_form_inherited" model="ir.ui.view">
+            <field name="name">sale.view.order.form.inherited</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="replace">
+                    <header>
+                        <field name="authorized_transaction_ids" invisible="1"/>
+                        <button name="payment_action_capture" type="object" string="Capture Transaction"
+                                class="oe_highlight" attrs="{'invisible': [('authorized_transaction_ids', '=', [])]}"/>
+                        <button name="payment_action_void" type="object" string="Void Transaction"
+                                confirm="Are you sure you want to void the authorized transaction? This action can't be undone."
+                                attrs="{'invisible': [('authorized_transaction_ids', '=', [])]}"/>
+                        <button name="412" string="Create Invoice" type="action" class="btn-primary"
+                                attrs="{'invisible': [('invoice_status', '!=', 'to invoice')]}"/>
+                        <button name="412" string="Create Invoice" type="action"
+                                context="{'default_advance_payment_method': 'percentage'}"
+                                attrs="{'invisible': ['|',('invoice_status', '!=', 'no'), ('state', '!=', 'sale')]}"/>
+                        <button name="action_quotation_send" string="Send by Email" type="object" states="draft"
+                                class="btn-primary"/>
+                        <button name="action_quotation_send" type="object" string="Send PRO-FORMA Invoice"
+                                groups="sale.group_proforma_sales" class="btn-primary"
+                                attrs="{'invisible': ['|', ('state', '!=', 'draft'), ('invoice_count','&gt;=',1)]}"
+                                context="{'proforma': True}"/>
+                        <button name="action_coordinator_approve" string="Coordinator Approve" class="btn-primary"
+                                type="object" attrs="{'invisible': [('state', 'not in', ['draft','sent'])]}"/>
+                        <button name="action_salesman_approve" string="Saleman Approve"
+                                attrs="{'invisible': [('state', 'not in', ['aprv_cordinator'])]}" class="btn-primary"
+                                type="object"/>
+                        <button name="action_confirm" id="action_confirm" string="Confirm" class="btn-primary"
+                                type="object" attrs="{'invisible': [('state', 'not in', ['sent'])]}"/>
+                        <button name="action_confirm" string="Confirm" type="object"
+                                attrs="{'invisible': [('state', 'not in', ['draft','aprv_cordinator','aprv_saleman'])]}"/>
+                        <button name="action_quotation_send" type="object" string="Send PRO-FORMA Invoice"
+                                groups="sale.group_proforma_sales"
+                                attrs="{'invisible': ['|', ('state', '=', 'draft'), ('invoice_count','&gt;=',1)]}"
+                                context="{'proforma': True}"/>
+                        <button name="action_quotation_send" string="Send by Email" type="object" states="sent,sale"/>
+                        <button name="action_cancel" type="object" string="Cancel"
+                                attrs="{'invisible': ['|', ('state', 'not in', ['draft', 'sent','sale']), ('id', '=', False)]}"/>
+                        <button name="action_draft" states="cancel" type="object" string="Set to Quotation"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,sent,aprv_cordinator,aprv_saleman,sale"/>
+                    </header>
+                </xpath>
+
+                <field name="user_id" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+                <xpath expr="//page[@name='order_lines']" position="after">
+                    <page string="Other Charges" name="'other_charges">
+                        <group>
+                            <group>
+                                <field name="hidden_charges"/>
+
+                                <field name="transport_charges"/>
+                            </group>
+                            <group>
+                                <field name="galv_test_charges"/>
+                            </group>
+                        </group>
+                        <field name="other_charge_ids">
+                            <tree editable="bottom">
+
+                                <field name="other_charge_id" required="1"/>
+                                <field name="account_id"/>
+                                <field name="based_on" required="1"/>
+                                <field name="customs_duty"/>
+                                <field name="amt_rate"/>
+                                <field name="amount" sum="Total"/>
+                            </tree>
+                        </field>
+
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='payment_term_id']" position="after">
+                    <field name="transaction_type_id" domain="[('type','=','sale')]" required="1"/>
+                    <field name="store_tot" invisible="1"/>
+                    <field name="transaction_number" readonly="1"/>
+                    <field name="shipping_terms_id" required="1"/>
+                    <field name="user_id"/>
+                    <field name="salespersons_ids" widget="many2many_tags" string="Approve Users"/>
+                    <field name="sales_coordinator" required="1"/>
+                    <field name="currency_id" readonly="0"/>
+                    <field name="currency_rate" readonly="0"/>
+                    <field name="narration" string="Narration" readonly="0"/>
+
+                    <field name="delivery_status"/>
+                    <field name="report_currency_id"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="quotation_id"/>
+                    <field name="client_po_id" domain="[('partner_id','=',partner_id)]"/>
+                    <field name="date_issue" string="LPO Date"/>
+                    <field name="local_po" readonly="0" string="LPO No"/>
+                    <field name="rev" force_save="1" invisible="1"/>
+                    <field name="vat" force_save="1" invisible="1"/>
+                    <field name="apporved_by"/>
+                    <field name="prepared_by_id"/>
+                    <field name="ship_to"/>
+
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='qty_delivered']" position="after">
+                    <field name="cancelled_qty" optional="hide" readonly="1"/>
+                    <field name="remaining_product_uom_qty" optional="hide"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom_qty']" position="after">
+                    <field name="original_qty" optional="hide" force_save="1"
+                           attrs="{'invisible': [('state','=', 'draft')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']" position="after">
+                    <field name="sequence_ref" optional="show"/>
+                    <field name="cpo_sequence" optional="hide"/>
+                </xpath>
+
+                <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="after">
+                    <field name="property_stock_production" optional="hide"/>
+                    <field name="property_stock_inventory" optional="hide"/>
+                    <field name="rate_in_ton" optional="hide"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="before">
+                    <field name="stock_boe_id" domain="[('product_id','=',product_id),('available_qty','&gt;',0)]"
+                           options="{'no_quick_create':True,'no_create_edit':True}" required="0" readonly="0"
+                           force_save="1"/>
+                    <button name="action_check_boe" type="object" title="Check BOE"
+                            attrs="{'column_invisible': [('parent.state', 'not in', ['draft','sent'])]}"
+                            icon="fa-list"/>
+                    <field name="stock_boe_date"/>
+                    <field name="stock_boe_qty" readonly="1" force_save="1"/>
+                </xpath>
+                <xpath expr="//button[@name='action_cancel']" position="after">
+                    <button name="%(arrow_sales.create_so_wizard)d" string="Print SO" type="action"
+                            class="oe_highlight" context="{'default_sale_id': active_id}"/>
+                </xpath>
+            </field>
+        </record>
+        <record model='ir.ui.view' id='other_charges_form_view'>
+            <field name="name">other.charges.form.view</field>
+            <field name="model">other.charges</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="account_id" required="1"/>
+                                <field name="customs_duty" required="1"/>
+                                <field name="discount"/>
+                                <field name="product_id" invisible="1" force_save="1"/>
+                                <field name="account_id" invisible="1" force_save="1"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record model='ir.ui.view' id='other_charges_tree_view'>
+            <field name="name">other.charges.tree.view</field>
+            <field name="model">other.charges</field>
+            <field name="arch" type="xml">
+                <tree default_order="name desc">
+                    <field name="name"/>
+                    <field name="account_id"/>
+
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_other_charges_tree" model="ir.actions.act_window">
+            <field name="name">Other Charges</field>
+            <field name="res_model">other.charges</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="other_charges_tree_view"/>
+
+        </record>
+
+
+        <record id="sale_order_view_search_inherit_sale_ser" model="ir.ui.view">
+            <field name="name">sale.order.search.inherit.sale.new</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <field name="team_id" position="after">
+                    <field string="Quotation" name="quotation_id"/>
+                    <field string="Amount" name="store_tot" filter_domain="[('store_tot','=',self)]"/>
+                    <field name="transaction_number"/>
+                </field>
+            </field>
+        </record>
+
+
+        <record id="transaction_type_form_view" model="ir.ui.view">
+            <field name="name">transaction.type.form.view</field>
+            <field name="model">transaction.type</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence_id"/>
+                            <field name="sequence_code"/>
+                            <field name="export_check" required="1"/>
+                            <field name="local_check" required="1"/>
+                            <field name="type" required="1"/>
+                            <field name="journal_id" required="1"/>
+                        </group>
+                    </group>
+                </form>
+            </field>
+        </record>
+
+
+        <record model='ir.ui.view' id='transaction_type_tree_view'>
+            <field name="name">transaction.type.tree.view</field>
+            <field name="model">transaction.type</field>
+            <field name="arch" type="xml">
+                <tree default_order="name asc">
+                    <field name="name"/>
+                    <field name="sequence_id"/>
+                    <field name="sequence_code"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_view_transaction_type" model="ir.actions.act_window">
+            <field name="name">Transaction Type</field>
+            <field name="res_model">transaction.type</field>
+            <field name="domain">[('type','=','sale')]</field>
+            <field name="context">{'default_type':'sale'}</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+        <record id="action_view_transaction_type_po" model="ir.actions.act_window">
+            <field name="name">Transaction Type</field>
+            <field name="res_model">transaction.type</field>
+            <field name="domain">[('type','=','purchase')]</field>
+            <field name="context">{'default_type':'purchase'}</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+
+        <record id="shipping_terms_form_view" model="ir.ui.view">
+            <field name="name">shipping.terms.form.view</field>
+            <field name="model">shipping.terms</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </form>
+            </field>
+        </record>
+
+
+        <record model='ir.ui.view' id='shipping_terms_tree_view'>
+            <field name="name">shipping.terms.tree.view</field>
+            <field name="model">shipping.terms</field>
+            <field name="arch" type="xml">
+                <tree default_order="name asc">
+                    <field name="name"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_view_transaction_type" model="ir.actions.act_window">
+            <field name="name">Transaction Type</field>
+            <field name="res_model">transaction.type</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="action_view_shipping_terms" model="ir.actions.act_window">
+            <field name="name">Shipping Terms</field>
+            <field name="res_model">shipping.terms</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+            <field name="name">Quotations</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sale.order</field>
+            <field name="view_id" ref="sale.view_quotation_tree_with_onboarding"/>
+            <field name="view_mode">tree,kanban,form,calendar,pivot,graph,activity</field>
+            <field name="search_view_id" ref="sale.sale_order_view_search_inherit_quotation"/>
+            <field name="context">{'search_default_my_quotation': 1}</field>
+            <field name="domain">[('state','in',['draft','sent','cancel'])]</field>
+
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new quotation, the first step of a new sale!
+                </p>
+                <p>
+                    Once the quotation is confirmed by the customer, it becomes a sales order.
+                    <br/>
+                    You will be able to create an invoice and collect the payment.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

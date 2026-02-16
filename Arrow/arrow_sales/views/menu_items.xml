@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top menu item -->
+    <menuitem name="Client Purchase Order"
+              id="menu_client_purchase_order"
+              parent="sale.sale_order_menu"
+              action="action_client_purchase_order_tree"
+              groups="base.group_user"
+              sequence="1"/>
+    <menuitem name="BOE"
+              id="menu_boe_new"
+              parent="stock.menu_stock_inventory_control"
+              action="arrow_sales.action_bill_of_entry_tree"/>
+
+    <menuitem name="BOE"
+              id="menu_boe_purchase"
+              parent="purchase.menu_purchase_products"
+              action="arrow_sales.action_bill_of_entry_tree"
+    sequence="100"/>
+
+    <menuitem name="Stock BOE"
+              id="menu_stock_boe"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="arrow_sales.action_stock_bill_of_entry_tree"/>
+
+    <menuitem name="Journal Voucher"
+              id="menu_journal_voucher"
+              parent="account.menu_finance_entries_accounting_miscellaneous"
+              action="arrow_sales.action_journal_voucher"/>
+
+    <menuitem name="Bank Voucher"
+              id="menu_bank_voucher"
+              parent="account.menu_finance_entries_accounting_miscellaneous"
+              action="arrow_sales.action_bank_voucher" sequence="1000"/>
+
+
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_group_tree_view"
+              name="Product Group" id="menu_product_group"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_sub_group_tree_view"
+              name="Product Sub Group" id="menu_product_sub_group"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_brand_tree_view"
+              name="Product Brand" id="menu_product_brand_group"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_schedule_tree_view"
+              name="Product Schedule" id="menu_product_schedule"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_origin_tree_view"
+              name="Product Origin" id="menu_product_origin"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_specification_tree_view"
+              name="Product Specification" id="menu_product_specification"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_size_tree_view" name="Product Size"
+              id="menu_product_size"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_type_tree_view" name="Product Type"
+              id="menu_product_type"/>
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_product_grade_tree_view"
+              name="Product Grade" id="menu_product_grade"/>
+    <menuitem id="menu_po_specification" name="PO Specification" parent="purchase.menu_purchase_config"
+              action="po_specification_act_window"
+              sequence="2"/>
+    <menuitem id="menu_other_charges"
+              name="Other Charges"
+              parent="sale.menu_sale_config"
+              action="action_other_charges_tree"
+    />
+
+     <menuitem id="menu_misc"
+              name="Miscellaneous"
+              parent="sale.sale_menu_root"
+              sequence="5"
+    />
+
+     <menuitem id="sale.res_partner_menu"
+              name="Customers"
+              parent="menu_misc"
+              sequence="6"
+    />
+
+     <menuitem id="transaction_type"
+              name="Transaction Type"
+              parent="menu_misc" action="action_view_transaction_type"
+              sequence="7"
+    />
+        <menuitem id="transaction_type_po"
+              name="Transaction Type"
+              parent="purchase.menu_purchase_config" action="action_view_transaction_type_po"
+              sequence="7"
+    />
+
+     <menuitem id="shipping_terms"
+              name="Shipping Terms"
+              parent="menu_misc" action="action_view_shipping_terms"
+              sequence="8"
+    />
+
+     <menuitem id="sale.menu_sale_quotations"
+              name="Draft Sale Orders"
+              parent="sale.sale_order_menu"
+              sequence="5"
+    />
+
+      <menuitem id="sale.menu_sale_order"
+              name="Sale Orders"
+              parent="sale.sale_order_menu"
+              sequence="6"
+    />
+
+    <menuitem id="sale.report_sales_team"
+              name="Sales Team"
+              parent="sale.menu_sale_report"
+              sequence="6"
+    />
+
+    <menuitem id="menu_sale_quotation"
+              name="Sales Quotation"
+              parent="sale.sale_order_menu"
+              action="action_sale_quotation_tree"
+              sequence="0"
+    />
+
+    <menuitem id="menu_stock_reservation" name="Stock Reservation" parent="sale.sale_order_menu"
+              action="action_stock_reservation"
+              groups="base.group_user"/>
+
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_driver_tree_view"
+              name="Driver" id="menu_driver"/>
+
+    <menuitem parent="stock.menu_product_in_config_stock" action="action_vehicle_tree_view"
+              name="Vehicle" id="menu_vehicle"/>
+
+
+
+    <record id="action_delivery_order" model="ir.actions.act_window">
+        <field name="name">To Do</field>
+        <field name="res_model">stock.picking</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="domain">[('picking_type_id.code','=','outgoing')]</field>
+        <field name="context">{'search_default_available': 1}</field>
+        <field name="search_view_id" ref="stock.view_picking_internal_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No transfer found. Let's create one!
+            </p><p>
+                Transfers allow you to move products from one location to another.
+            </p>
+        </field>
+   </record>
+
+
+    <menuitem id="menu_delivery_order" name="Delivery Orders" parent="sale.sale_order_menu"
+              action="action_delivery_order"
+              groups="base.group_user"/>
+
+    <record id="action_receipts" model="ir.actions.act_window">
+        <field name="name">To Do</field>
+        <field name="res_model">stock.picking</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="domain">[('picking_type_id.code','=','incoming')]</field>
+        <field name="context">{'search_default_available': 1}</field>
+        <field name="search_view_id" ref="stock.view_picking_internal_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No transfer found. Let's create one!
+            </p><p>
+                Transfers allow you to move products from one location to another.
+            </p>
+        </field>
+   </record>
+
+
+    <menuitem id="menu_receipts" name="Receipts" parent="purchase.menu_procurement_management"
+              action="action_receipts" sequence="15"
+              groups="base.group_user"/>
+
+
+</odoo>

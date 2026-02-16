@@ -1,0 +1,999 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2018 ForgeFlow, S.L. (https://www.forgeflow.com)
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!--****************************************************************STATEMENTS*******************************************************************-->
+
+    <template id="partner_statements.vendor_statement_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>
+                        <span t-if="appointments">Statement Of Account #</span>
+                    </h2>
+                    <div class="row mt32 mb32" id="informations" t-if="appointments">
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">Partner:
+                                <br/>
+                            </strong>
+                            <p style="font-size:11px;" class="m-0" t-esc="partner_id"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">As on:
+                                <br/>
+                            </strong>
+                            <span style="font-size:11px;" class="m-0" t-esc="date_end"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="account_type">
+                            <strong style="font-size:9px;">Account Type:
+                                <br/>
+                            </strong>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable'">Receivable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'payable'">Payable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable_and_payable'">
+                                Receivable and Payable
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row" t-if="appointments">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>LPO #</strong>
+                                    </th>
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Purchase Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Sale Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Due Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Debit</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Credit</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Balance</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--                                <tr>-->
+                                <!--                                    <t t-set="currency" t-value="form['currency_symbol']"/>-->
+                                <!--                                    <td colspan="3">-->
+                                <!--                                        Opening Balance-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_debit" t-value="opening_debit"/>-->
+                                <!--                                        <span t-esc="opening_debit"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_credit" t-value="opening_credit"/>-->
+                                <!--                                        <span t-esc="opening_credit"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_balance" t-value="opening_balance"/>-->
+                                <!--                                        <span t-esc="opening_balance"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                </tr>-->
+
+                                <t t-foreach="appointments" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['bill_ref']"/>
+                                        </td>
+
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['due_date']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-set="debit" t-value="o['debit']"/>
+                                            <span t-esc="debit"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-set="credit" t-value="o['credit']"/>
+                                            <span t-esc="credit"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['balance']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right" style="font-size:10px;">
+                                    <td colspan="4" style="text-align:right;">
+                                        <strong>Total /Closing Balance</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="debit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="credit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="balance_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="oe_structure"/>
+                    <br></br>
+                    <br></br>
+                    <h3 t-if="pdc_ids">
+                        <span>PDC #</span>
+                    </h3>
+                    <div class="row" t-if="pdc_ids">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>PDC Reference.</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>LPO#</strong>
+                                    </th>
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Purchase Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Sale Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Cheque Number</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Cheque Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Bank</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="pdc_ids" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['bill_ref']"/>
+                                        </td>
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_number']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_bank_id']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['price_subtotal']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right" style="font-size:10px;">
+                                    <td colspan="6" style="text-align:right;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="price_subtotal_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+
+    <template id="partner_statements.partner_statement_currency_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2 t-if="appointments">
+                        <span>Statement Of Account #</span>
+                    </h2>
+                    <div class="row mt32 mb32" id="informations" t-if="appointments">
+                        <div class="col-auto mw-100 mb-2" style="font-size:11px;">
+                            <strong>Partner:
+                                <br/>
+                            </strong>
+                            <p class="m-0" t-esc="partner_id"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">As On:
+                                <br/>
+                            </strong>
+                            <span style="font-size:11px;" class="m-0" t-esc="date_end"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="account_type" class="col-auto mw-100 mb-2">
+                            <strong style="font-size:9px;">Account Type:
+                                <br/>
+                            </strong>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable'">Receivable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'payable'">Payable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable_and_payable'">
+                                Receivable and Payable
+                            </p>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="currency_rate" class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">Currency / Rate :
+                                <br/>
+                            </strong>
+                            <t t-set="currency_rate" t-value="form['currency_rate']"/>
+                            <p style="font-size:11px;" class="m-0" t-esc="currency_rate"/>
+                        </div>
+                    </div>
+                    <div class="row" t-if="appointments">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>LPO #</strong>
+                                    </th>
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Purchase Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <!--                                    <th style="text-align:left;">-->
+                                    <!--                                        <strong>Sale Order</strong>-->
+                                    <!--                                    </th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Due Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Debit</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Credit</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Balance</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--                                <tr>-->
+                                <!--                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>-->
+                                <!--                                    <td colspan="3">-->
+                                <!--                                        Opening Balance-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_debit" t-value="opening_debit"/>-->
+                                <!--                                        <span t-esc="opening_debit"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_credit" t-value="opening_credit"/>-->
+                                <!--                                        <span t-esc="opening_credit"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                    <td style="text-align:right;">-->
+                                <!--                                        <t t-set="opening_balance" t-value="opening_balance"/>-->
+                                <!--                                        <span t-esc="opening_balance"/>-->
+                                <!--                                        <span t-esc="currency"/>-->
+                                <!--                                    </td>-->
+                                <!--                                </tr>-->
+
+                                <t t-foreach="appointments" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['bill_ref']"/>
+                                        </td>
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['due_date']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-set="debit" t-value="o['debit']"/>
+                                            <span t-esc="debit"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-set="credit" t-value="o['credit']"/>
+                                            <span t-esc="credit"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['balance']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <td colspan="4" style="text-align:right;">
+                                        <strong>Total /Closing Balance</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="debit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="credit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="balance_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="oe_structure"/>
+                    <br></br>
+                    <br></br>
+                    <h3 t-if="pdc_ids">
+                        <span>PDC #</span>
+                    </h3>
+                    <div class="row" t-if="pdc_ids">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <!--<th style="text-align:left;">-->
+                                    <!--<strong>Origin</strong>-->
+                                    <!--</th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Purchase Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Sale Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Cheque Number</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Cheque Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Bank</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="pdc_ids" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <!--<td style="text-align:left;">-->
+                                        <!--<span t-esc="o['invoice_origin']"/>-->
+                                        <!--</td>-->
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_number']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_bank_id']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['price_subtotal']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <td colspan="7" style="text-align:right;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="price_subtotal_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+
+    <!--****************************************************************OVERDUE REPORT*******************************************************************-->
+    <template id="partner_statements.overdue_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2 t-if="appointments">
+                        <span t-if="form['statement_type'] == 'overdue'">Overdue Report #</span>
+                    </h2>
+                    <div class="row mt32 mb32" id="informations" t-if="appointments">
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">Partner:
+                                <br/>
+                            </strong>
+                            <p style="font-size:11px;" class="m-0" t-esc="partner_id"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">As On:
+                                <br/>
+                            </strong>
+                            <span style="font-size:11px;" class="m-0" t-esc="date_end"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="account_type" class="col-auto mw-100 mb-2">
+                            <strong style="font-size:9px;">Account Type:
+                                <br/>
+                            </strong>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable'">Receivable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'payable'">Payable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable_and_payable'">
+                                Receivable and Payable
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row" t-if="appointments">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Partner</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <!--<th style="text-align:left;">-->
+                                    <!--<strong>Origin</strong>-->
+                                    <!--</th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Purchase Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Sale Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Due Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Over Due (In Days)</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="appointments" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['partner_name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['bill_ref']"/>
+                                        </td>
+                                                                                <td style="text-align:left;">
+                                        <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                                                                </td>
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['due_date']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['debit']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <span t-esc="o['diff']"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <td colspan="6" style="text-align:right;">
+                                        <strong>Total /Closing Balance</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="debit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;"></td>
+                                    <td style="text-align:right;"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="oe_structure"/>
+                    <br></br>
+                    <br></br>
+                    <h3 t-if="pdc_ids">
+                        <span>PDC #</span>
+                    </h3>
+                    <div class="row" t-if="pdc_ids">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <!--<th style="text-align:left;">-->
+                                    <!--<strong>Origin</strong>-->
+                                    <!--</th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Purchase Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Sale Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Cheque Number</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Cheque Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Bank</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="pdc_ids" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <!--<td style="text-align:left;">-->
+                                        <!--<span t-esc="o['invoice_origin']"/>-->
+                                        <!--</td>-->
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_number']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_bank_id']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['price_subtotal']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <td colspan="7" style="text-align:right;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="price_subtotal_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="partner_statements.overdue_currency_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2 t-if="appointments">
+                        <span t-if="appointments">Overdue Report #</span>
+                    </h2>
+                    <div class="row mt32 mb32" id="informations" t-if="appointments">
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">Partner:
+                                <br/>
+                            </strong>
+                            <p style="font-size:11px;" class="m-0" t-esc="partner_id"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">As On:
+                                <br/>
+                            </strong>
+                            <span style="font-size:11px;" class="m-0" t-esc="date_end"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="account_type" class="col-auto mw-100 mb-2">
+                            <strong style="font-size:9px;">Account Type:
+                                <br/>
+                            </strong>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable'">Receivable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'payable'">Payable</p>
+                            <p style="font-size:10px;" class="m-0" t-if="account_type == 'receivable_and_payable'">
+                                Receivable and Payable
+                            </p>
+                        </div>
+                        <div class="col-auto mw-100 mb-2"/>
+                        <div t-if="ref" class="col-auto mw-100 mb-2">
+                            <strong style="font-size:11px;">Currency / Rate :
+                                <br/>
+                            </strong>
+                            <t t-set="currency_rate" t-value="form['currency_rate']"/>
+                            <p style="font-size:11px;" class="m-0" t-esc="currency_rate"/>
+                        </div>
+                    </div>
+                    <div class="row" t-if="appointments">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Partner</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <!--<th style="text-align:left;">-->
+                                    <!--<strong>Origin</strong>-->
+                                    <!--</th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Purchase Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Sale Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Due Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Over Due (In Days)</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="appointments" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['partner_name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['bill_ref']"/>
+                                        </td>
+                                                                                <td style="text-align:left;">
+                                        <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                                                                </td>
+                                        <!--                                        <td style="text-align:left;">-->
+                                        <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        <!--                                        </td>-->
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['due_date']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-set="debit" t-value="o['debit']"/>
+                                            <span t-esc="debit"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <span t-esc="o['diff']"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <td colspan="6" style="text-align:right;">
+                                        <strong>Total /Closing Balance</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="debit_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                    <td style="text-align:right;"></td>
+                                    <td style="text-align:right;"></td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="oe_structure"/>
+                    <br></br>
+                    <br></br>
+                    <h3 t-if="pdc_ids">
+                        <span>PDC #</span>
+                    </h3>
+                    <div class="row" t-if="pdc_ids">
+                        <table class="table table-condensed" style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">
+                                        <strong>Date</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Invoice No.</strong>
+                                    </th>
+                                    <!--<th style="text-align:left;">-->
+                                    <!--<strong>Origin</strong>-->
+                                    <!--</th>-->
+                                    <th style="text-align:left;">
+                                        <strong>Purchase Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Sale Order</strong>
+                                    </th>
+                                    <th style="text-align:left;">
+                                        <strong>Cheque Number</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Cheque Date</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Bank</strong>
+                                    </th>
+                                    <th style="text-align:center;">
+                                        <strong>Amount</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="pdc_ids" t-as="o">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['name']"/>
+                                        </td>
+                                        <!--<td style="text-align:left;">-->
+                                        <!--<span t-esc="o['invoice_origin']"/>-->
+                                        <!--</td>-->
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['purchase_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <!--                                            <span t-esc="o['sale_id']"/>-->
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_number']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_cheque_date']"/>
+                                        </td>
+                                        <td style="text-align:left;">
+                                            <span t-esc="o['pdc_bank_id']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <span t-esc="o['price_subtotal']"/>
+                                            <span t-esc="currency"/>
+                                        </td>
+                                        <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    </tr>
+                                </t>
+                                <tr class="is-subtotal text-right">
+                                    <t t-set="currency" t-value="form['currency_new_symbol']"/>
+                                    <td colspan="7" style="text-align:right;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <strong>
+                                            <span t-esc="price_subtotal_total"/>
+                                            <span t-esc="currency"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!--<template id="vendor_statement_document">-->
+    <!--<t t-call="web.html_container">-->
+    <!--<t t-foreach="docs" t-as="doc">-->
+    <!--<t t-call="partner_statements.vendor_statement_document_report"/>-->
+    <!--</t>-->
+    <!--</t>-->
+    <!--</template>-->
+
+    <report
+            id="action_print_partner_statement"
+            model="customer.vendor.statement.wizard"
+            report_type="qweb-pdf"
+            menu="False"
+            string="Customer/Vendor Statement"
+            name="partner_statements.vendor_statement_document"
+            file="partner_statements.vendor_statement_document"
+    />
+
+    <report
+            id="action_print_partner_statement_currency"
+            model="res.partner"
+            report_type="qweb-pdf"
+            menu="False"
+            string="Customer/Vendor Statement"
+            name="partner_statements.partner_statement_currency_template"
+            file="partner_statements.partner_statement_currency_template"
+    />
+
+    <report
+            id="action_print_overdue"
+            model="res.partner"
+            report_type="qweb-pdf"
+            menu="False"
+            string="Overdue Report"
+            name="partner_statements.overdue_document"
+            file="partner_statements.overdue_document"
+    />
+
+    <report
+            id="action_print_overdue_currency"
+            model="res.partner"
+            report_type="qweb-pdf"
+            menu="False"
+            string="Overdue Report"
+            name="partner_statements.overdue_currency_template"
+            file="partner_statements.overdue_currency_template"
+    />
+</odoo>
